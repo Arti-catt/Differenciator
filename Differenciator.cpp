@@ -3,7 +3,8 @@
 int main()
 {
     Forest tree = {};
-    TreeInit(&tree, "");
+    TreeInit(&tree);
+
     
     return 0;
 }

@@ -31,10 +31,10 @@ FILE *dump_file = fopen(DUMP_FILE, "wa");
 ErrMessages *StructsErrCreator();
 
 int TreeVerify(Forest *tree, int mode LOCAL_PARS);
-void RecVerify(Forest *tree, Tree_node_t *node);
+void RecVerify(Forest *tree, Node *node);
 void ErrorShredder(Forest *tree);
 
-void TreeRecPrint(Forest *tree, const Tree_node_t *node, FILE *file_out);
+void TreeRecPrint(Forest *tree, const Node *node, FILE *file_out);
 
 void CommandsCreator(Forest *tree);
 
@@ -42,11 +42,11 @@ void SkipSymbols(FILE *read_file);
 
 void DumpState(int mode);
 
-void DumpPicture(Forest *tree, Tree_node_t *node);
+void DumpPicture(Forest *tree, Node *node);
 void WriteGeneralPart(FILE *graph_file);
-void NodesCreator(Forest *tree, Tree_node_t *node, FILE *graph_file, size_t *index);
-void CreateLeftNode(Forest *tree, Tree_node_t *node, FILE *graph_file, size_t *index);
-void CreateRightNode(Forest *tree, Tree_node_t *node, FILE *graph_file, size_t *index);
+void NodesCreator(Forest *tree, Node *node, FILE *graph_file, size_t *index);
+void CreateLeftNode(Forest *tree, Node *node, FILE *graph_file, size_t *index);
+void CreateRightNode(Forest *tree, Node *node, FILE *graph_file, size_t *index);
 
 void AddBackgroundPicture(FILE *file_html);
 
@@ -70,7 +70,7 @@ int TreeVerify(Forest *tree, int mode LOCAL_PARS)
     return tree->err;
 }
 
-void RecVerify(Forest *tree, Tree_node_t *node)
+void RecVerify(Forest *tree, Node *node)
 {
     GONDON(tree)
     // if (node->value.str_name == NULL && (tree->err & INCORRECT_VALUE) == 0)
@@ -110,63 +110,44 @@ void ErrorShredder(Forest *tree)
     return;
 }
 
-void TreeInit(Forest *tree, NType type, double value)
+void TreeInit(Forest *tree)
 {
     GONDON(tree)
 
-    tree->root = NewTNT();
-
-    switch(type) {
-        case NUM:
-            tree->root->value.number = value;
-            break;
-        default:
-            tree->root->value.op = (Oper) value;
-    }
     tree->err_list = StructsErrCreator();
-
     CommandsCreator(tree);
 }
 
-Tree_node_t *NewTNT()
+Node *New_op(OpType op)
 {
-    Tree_node_t *node = (Tree_node_t *) calloc(1, sizeof(Tree_node_t));
+    return NewNode(OP, (NValue) {.op = op});
+}
+
+Node *New_num(double num)
+{
+    return NewNode(NUM, (NValue) {.number = num});
+}
+
+Node *New_var(char var)
+{
+    return NewNode(VAR, (NValue) {.var = var});
+}
+
+Node *NewNode(NType type, NValue value)
+{
+    Node *node = (Node *) calloc(1, sizeof(Node));
     GONDON(node)
+
+    node->type = type;
+    node->value = value;
 
     return node;
 }
 
-void LinkLeft(Forest *tree, Tree_node_t *parent, const char *value)
+void Link(int mode, Forest *tree, Node *parent, Node *node)
 {
-    GONDON(tree)
     GONDON(parent)
-    GONDON(value)
-    if (tree->err)
-        return;
-
     TREE_VERIFY(BEFORE)
-    Link(parent, value, LEFT);
-    TREE_VERIFY(AFTER)
-}
-
-void LinkRight(Forest *tree, Tree_node_t *parent, const char *value)
-{
-    GONDON(tree)
-    GONDON(parent)
-    GONDON(value)
-    if (tree->err)
-        return;
-    TREE_VERIFY(BEFORE)
-    Link(parent, value, RIGHT);
-    TREE_VERIFY(AFTER)
-}
-
-void Link(Tree_node_t *parent, const char *value, int mode)
-{
-    GONDON(parent)
-    GONDON(value)
-
-    Tree_node_t *node = NewTNT();
 
     switch(mode) {
         case LEFT:
@@ -176,30 +157,30 @@ void Link(Tree_node_t *parent, const char *value, int mode)
             parent->right = node;
             break;
         default:
-            GONDON(false)
+            tree->err += FATAL_ERR;
+            return;
     }
-
-    node->value = strdup(value);
     node->parent = parent;
     node->root_dist = parent->root_dist + 1;
+    TREE_VERIFY(AFTER)
 }
 
-void DeleteTNT(Forest *tree, Tree_node_t *node)
+void DeleteNode(Forest *tree, Node *node)
 {
     GONDON(node)
 
     if (node->left)
-        DeleteTNT(tree, node->left);
+        DeleteNode(tree, node->left);
 
     if (node->right)
-        DeleteTNT(tree, node->right);
+        DeleteNode(tree, node->right);
 
-    memset(node, 0, sizeof(Tree_node_t));
+    memset(node, 0, sizeof(Node));
     free(node);
     // if (tree->root) Dump(tree, tree->root, AFTER LOCAL_ARGS);
 }
 
-void TreePrint(Forest *tree, const Tree_node_t *node, FILE *file_out)
+void TreePrint(Forest *tree, const Node *node, FILE *file_out)
 {
     GONDON(tree)
     GONDON(node)
@@ -212,9 +193,10 @@ void TreePrint(Forest *tree, const Tree_node_t *node, FILE *file_out)
     TREE_VERIFY(AFTER)
 }
 
-void TreeRecPrint(Forest *tree, const Tree_node_t *node, FILE *file_out)
+void TreeRecPrint(Forest *tree, const Node *node, FILE *file_out)
 {
     GONDON(tree)
+    GONDON(file_out)
     GONDON(node)
 
     fprintf(file_out, "(\"%s\"", node->value);
@@ -239,13 +221,13 @@ void TreeDestroy(Forest *tree)
 
     TREE_VERIFY(BEFORE)
     
-    DeleteTNT(tree, tree->root);
+    DeleteNode(tree, tree->root);
     memset(tree, 0, sizeof(Forest));
     tree = NULL;
     fclose(dump_file);
 }
 
-Tree_node_t *Chitalochka_Str(Forest *tree, Tree_node_t *parent, FILE *read_file)
+Node *Chitalochka_Str(Forest *tree, Node *parent, FILE *read_file)
 {
     GONDON(tree) GONDON(read_file)
     
@@ -253,7 +235,7 @@ Tree_node_t *Chitalochka_Str(Forest *tree, Tree_node_t *parent, FILE *read_file)
     char symbol = fgetc(read_file);
 
     if (symbol == '(') {
-        Tree_node_t *node = NewTNT();
+        Node *node = NewNode();
         node->parent = parent;
 
         (parent == NULL) ? : node->root_dist = parent->root_dist + 1;
@@ -299,7 +281,7 @@ ErrMessages *StructsErrCreator()
 
 ////////////////////////////////////////////////////////////////////////////
 
-void Dump(Forest *tree, Tree_node_t *node, int mode LOCAL_PARS)     // Work with HTML file
+void Dump(Forest *tree, Node *node, int mode LOCAL_PARS)     // Work with HTML file
 {
     GONDON(tree)
     GONDON(node)
@@ -342,7 +324,7 @@ void DumpState(int mode)
     fprintf(dump_file, "</span>\n");
 }
 
-void DumpPicture(Forest *tree, Tree_node_t *node)     // Work with DOT file
+void DumpPicture(Forest *tree, Node *node)     // Work with DOT file
 {
     GONDON(node)
 
@@ -378,7 +360,7 @@ void WriteGeneralPart(FILE *graph_file)
     fprintf(graph_file, "\n");
 }
 
-void NodesCreator(Forest *tree, Tree_node_t *node, FILE *graph_file, size_t *index)
+void NodesCreator(Forest *tree, Node *node, FILE *graph_file, size_t *index)
 {
     GONDON(tree)
     GONDON(node)
@@ -406,7 +388,7 @@ void NodesCreator(Forest *tree, Tree_node_t *node, FILE *graph_file, size_t *ind
     return;
 }
 
-void CreateLeftNode(Forest *tree, Tree_node_t *node, FILE *graph_file, size_t *index)
+void CreateLeftNode(Forest *tree, Node *node, FILE *graph_file, size_t *index)
 {
     GONDON(tree)
     GONDON(node)
@@ -429,7 +411,7 @@ void CreateLeftNode(Forest *tree, Tree_node_t *node, FILE *graph_file, size_t *i
         *index, node->left->root_dist, *index, node, *index);
 }
 
-void CreateRightNode(Forest *tree, Tree_node_t *node, FILE *graph_file, size_t *index)
+void CreateRightNode(Forest *tree, Node *node, FILE *graph_file, size_t *index)
 {
     GONDON(tree)
     GONDON(node)

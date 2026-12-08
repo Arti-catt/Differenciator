@@ -34,32 +34,35 @@ struct ErrMessages {
 };
 
 enum NType {
-    OPER,
+    OP,
     NUM,
     VAR,
 };
 
-enum Oper {
-    ADD,
-    SUB,
+enum OpType {
+    OP_ADD,
+    OP_SUB,
+    OP_MUL,
+    OP_DIV,
 };
 
 union NValue {
+    char var;
     double number;
-    Oper op;
+    OpType op;
 };
 
-struct Tree_node_t {
-    NType type;
-    NValue value;
-    Tree_node_t *left;
-    Tree_node_t *right;
-    Tree_node_t *parent;
-    ssize_t      root_dist;
+struct Node {
+    NType   type;
+    NValue  value;
+    Node   *left;
+    Node   *right;
+    Node   *parent;
+    ssize_t root_dist;
 };
 
 struct Forest {
-    Tree_node_t *root;
+    Node *root;
 
     ErrMessages *err_list;
     int err;
@@ -69,18 +72,16 @@ struct Forest {
     char   picture_name[_len_command_];
 };
 
-void TreeInit(Forest *tree, const char *value);
+void TreeInit(Forest *tree);
 
-Tree_node_t *NewTNT();
-void LinkRight(Forest *tree, Tree_node_t *parent, const char *value);
-void LinkLeft(Forest *tree, Tree_node_t *parent, const char *value);
-void Link(Tree_node_t *parent, const char *value, int mode);
-void DeleteTNT(Forest *tree, Tree_node_t *node);
+Node *NewNode(NType type, NValue value);
+void Link(int mode, Forest *tree, Node *parent, Node *node);
+void DeleteNode(Forest *tree, Node *node);
 void TreeDestroy(Forest *tree);
 
-void TreePrint(Forest *tree, const Tree_node_t *node, FILE *file_out);
+void TreePrint(Forest *tree, const Node *node, FILE *file_out);
 void WritePreorder(Forest *tree);
 
-Tree_node_t *Chitalochka_Str(Forest *tree, Tree_node_t *parent, FILE *read_file);
+Node *Chitalochka_Str(Forest *tree, Node *parent, FILE *read_file);
 
-void Dump(Forest *tree, Tree_node_t *node, int mode LOCAL_PARS);
+void Dump(Forest *tree, Node *node, int mode LOCAL_PARS);
