@@ -57,12 +57,12 @@ struct Node {
     NValue  value;
     Node   *left;
     Node   *right;
-    Node   *parent;
     ssize_t root_dist;
 };
 
 struct Forest {
     Node *root;
+    size_t size;
 
     ErrMessages *err_list;
     int err;
@@ -74,7 +74,11 @@ struct Forest {
 
 void TreeInit(Forest *tree);
 
-Node *NewNode(NType type, NValue value);
+Node *NewNode(NType type, NValue value, Node *left, Node *right);
+Node *New_OP(OpType op, Node *left, Node *right);
+Node *New_NUM(double num, Node *left, Node *right);
+Node *New_VAR(char var, Node *left, Node *right);
+
 void Link(int mode, Forest *tree, Node *parent, Node *node);
 void DeleteNode(Forest *tree, Node *node);
 void TreeDestroy(Forest *tree);
@@ -82,6 +86,6 @@ void TreeDestroy(Forest *tree);
 void TreePrint(Forest *tree, const Node *node, FILE *file_out);
 void WritePreorder(Forest *tree);
 
-Node *Chitalochka_Str(Forest *tree, Node *parent, FILE *read_file);
+Node *Chitalochka(Forest *tree, Node *parent, FILE *read_file);
 
 void Dump(Forest *tree, Node *node, int mode LOCAL_PARS);

@@ -1,0 +1,33 @@
+digraph G {
+	bgcolor = "transparent";
+	node [shape = Mrecord, color = darkred, style = filled, fillcolor = darkorange];
+	edge [penwidth = 2];
+
+	node_0x56c84ff7b550 [label = "{{OP} | {ADD} | {left | right}}"];
+	{rank = 0; node_0x56c84ff7b550;}
+
+	node_0x56c84ff7b520 [label = "{{NUM} | {10.5} | {(nil) | (nil)}}"];
+	{rank = 0; node_0x56c84ff7b520;}
+	node_0x56c84ff7b550 -> node_0x56c84ff7b520 [color = green];
+
+	n_1 [style = invis];
+	{rank = 0; n_1;}
+	node_0x56c84ff7b550 -> n_1;
+
+	node_0x56c84ff7b4f0 [label = "{{OP} | {MUL} | {left | right}}"];
+	{rank = 0; node_0x56c84ff7b4f0;}
+	node_0x56c84ff7b550 -> node_0x56c84ff7b4f0 [color = green];
+
+	node_0x56c84ff7b4c0 [label = "{{VAR} | {x} | {(nil) | (nil)}}"];
+	{rank = 0; node_0x56c84ff7b4c0;}
+	node_0x56c84ff7b4f0 -> node_0x56c84ff7b4c0 [color = green];
+
+	n_2 [style = invis];
+	{rank = 0; n_2;}
+	node_0x56c84ff7b4f0 -> n_2;
+
+	node_0x56c84ff7b490 [label = "{{NUM} | {2} | {(nil) | (nil)}}"];
+	{rank = 0; node_0x56c84ff7b490;}
+	node_0x56c84ff7b4f0 -> node_0x56c84ff7b490 [color = green];
+
+}

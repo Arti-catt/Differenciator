@@ -45,6 +45,9 @@ void DumpState(int mode);
 void DumpPicture(Forest *tree, Node *node);
 void WriteGeneralPart(FILE *graph_file);
 void NodesCreator(Forest *tree, Node *node, FILE *graph_file, size_t *index);
+const char *OpToStr(Node *node);
+void NodePrintGrViz(Forest *tree, Node *node, FILE *graph_file);
+
 void CreateLeftNode(Forest *tree, Node *node, FILE *graph_file, size_t *index);
 void CreateRightNode(Forest *tree, Node *node, FILE *graph_file, size_t *index);
 
@@ -77,13 +80,9 @@ void RecVerify(Forest *tree, Node *node)
         // tree->err += INCORRECT_VALUE;
 
     if (node->left) {
-        if (node->left->parent != node)
-            tree->err += NON_CONNECT;
         RecVerify(tree, node->left);
     }
     if (node->right) {
-        if (node->right->parent != node)
-            tree->err += NON_CONNECT;
         RecVerify(tree, node->right);
     }
 }
@@ -118,51 +117,32 @@ void TreeInit(Forest *tree)
     CommandsCreator(tree);
 }
 
-Node *New_op(OpType op)
+Node *New_OP(OpType op, Node *left, Node *right)
 {
-    return NewNode(OP, (NValue) {.op = op});
+    return NewNode(OP, (NValue) {.op = op}, left, right);
 }
 
-Node *New_num(double num)
+Node *New_NUM(double num, Node *left, Node *right)
 {
-    return NewNode(NUM, (NValue) {.number = num});
+    return NewNode(NUM, (NValue) {.number = num}, left, right);
 }
 
-Node *New_var(char var)
+Node *New_VAR(char var, Node *left, Node *right)
 {
-    return NewNode(VAR, (NValue) {.var = var});
+    return NewNode(VAR, (NValue) {.var = var}, left, right);
 }
 
-Node *NewNode(NType type, NValue value)
+Node *NewNode(NType type, NValue value, Node *left, Node *right)
 {
     Node *node = (Node *) calloc(1, sizeof(Node));
     GONDON(node)
 
     node->type = type;
     node->value = value;
+    node->left = left;
+    node->right = right;
 
     return node;
-}
-
-void Link(int mode, Forest *tree, Node *parent, Node *node)
-{
-    GONDON(parent)
-    TREE_VERIFY(BEFORE)
-
-    switch(mode) {
-        case LEFT:
-            parent->left = node;
-            break;
-        case RIGHT:
-            parent->right = node;
-            break;
-        default:
-            tree->err += FATAL_ERR;
-            return;
-    }
-    node->parent = parent;
-    node->root_dist = parent->root_dist + 1;
-    TREE_VERIFY(AFTER)
 }
 
 void DeleteNode(Forest *tree, Node *node)
@@ -199,7 +179,12 @@ void TreeRecPrint(Forest *tree, const Node *node, FILE *file_out)
     GONDON(file_out)
     GONDON(node)
 
-    fprintf(file_out, "(\"%s\"", node->value);
+    switch(node->type) {
+        case OP:  fprintf(file_out, "%d", node->value.op);      break;
+        case NUM: fprintf(file_out, "%lg", node->value.number); break;
+        case VAR: fprintf(file_out, "%c", node->value.var);     break;
+        default:  tree->err += FATAL_ERR;                       return;
+    }
     if (node->left)
         TreeRecPrint(tree, node->left, file_out);
     else
@@ -227,32 +212,37 @@ void TreeDestroy(Forest *tree)
     fclose(dump_file);
 }
 
-Node *Chitalochka_Str(Forest *tree, Node *parent, FILE *read_file)
-{
-    GONDON(tree) GONDON(read_file)
-    
-    static char collocation[_word_len_] = "";
-    char symbol = fgetc(read_file);
-
-    if (symbol == '(') {
-        Node *node = NewNode();
-        node->parent = parent;
-
-        (parent == NULL) ? : node->root_dist = parent->root_dist + 1;
-
-        fscanf(read_file, "\"%[^\"]\"", collocation);
-        node->value.str_name = strdup(collocation);
-        // printf("%p\n", node->value);
-        node->left  = Chitalochka_Str(tree, node, read_file);
-        node->right = Chitalochka_Str(tree, node, read_file);
-        SkipSymbols(read_file);
-
-        return node;
-    }
-    
-    SkipSymbols(read_file);
-    return NULL;
-}
+// Node *Chitalochka(Forest *tree, Node *parent, FILE *read_file)
+// {
+    // GONDON(tree) GONDON(read_file)
+    // 
+    // static char collocation[_word_len_] = {};
+    // char symbol = fgetc(read_file);
+// 
+    // if (symbol != '(')
+        // return NULL;
+    // 
+    // fscanf(read_file, "%[^() \t\n]", collocation);
+// 
+    // Node *node = NULL;
+    // if (isdigit(collocation[0])) 
+        // node = New_NUM(strtod(collocation))
+    // node->parent = parent;
+// 
+    // (parent == NULL) ? : node->root_dist = parent->root_dist + 1;
+    // 
+    // node->value.str_name = strdup(collocation);
+    // printf("%p\n", node->value);
+    // node->left  = Chitalochka(tree, node, read_file);
+    // node->right = Chitalochka(tree, node, read_file);
+    // SkipSymbols(read_file);
+// 
+    // return node;
+    // }
+    // 
+    // SkipSymbols(read_file);
+    // return NULL;
+// }
 
 void SkipSymbols(FILE *read_file)
 {
@@ -304,7 +294,7 @@ void Dump(Forest *tree, Node *node, int mode LOCAL_PARS)     // Work with HTML f
         "<span style=\"font-weight: bold;\">__GRAPHIC_DUMP__</span>\n"
         "</pre>"
         "</p>\n"
-        "<div style=\"text-align: center;\"><img src=\"/home/solo/Documents/GitHub/Wood/%s/%s\"></div>\n\n",
+        "<div style=\"text-align: center;\"><img src=\"/home/solo/Documents/GitHub/Differenciator/%s/%s\"></div>\n\n",
         FOLDER_NAME, tree->picture_name
     );
 }
@@ -326,15 +316,14 @@ void DumpState(int mode)
 
 void DumpPicture(Forest *tree, Node *node)     // Work with DOT file
 {
+    GONDON(tree)
     GONDON(node)
-
     static int open_check = mkdir(FOLDER_NAME, 0777);
 
     FILE *graph_file = fopen(DOT_FILE_NAME, "w");
     GONDON(graph_file)
     // Write in the html file
     WriteGeneralPart(graph_file);
-
     size_t index = 0;
     NodesCreator(tree, node, graph_file, &index);
     fprintf(graph_file, "}");
@@ -342,7 +331,6 @@ void DumpPicture(Forest *tree, Node *node)     // Work with DOT file
     fclose(graph_file);
 
     CommandsPreparation(tree);
-
     system(tree->command);
 }
 
@@ -360,6 +348,41 @@ void WriteGeneralPart(FILE *graph_file)
     fprintf(graph_file, "\n");
 }
 
+const char *OpToStr(Node *node)
+{
+    GONDON(node)
+
+    switch (node->value.op) {
+        case OP_ADD: return "ADD";
+        case OP_SUB: return "NUM";
+        case OP_MUL: return "MUL";
+        case OP_DIV: return "DIV";
+        default:     return NULL;
+    }
+}
+
+void NodePrintGrViz(Forest *tree, Node *node, FILE *graph_file)
+{
+    GONDON(tree)
+    GONDON(graph_file)
+
+    fprintf(graph_file, "\tnode_%p [label = \"{", node);
+
+    switch (node->type) {
+        case OP:
+            fprintf(graph_file, "{%s} | {%s}", "OP", OpToStr(node));
+            break;
+        case NUM:
+            fprintf(graph_file, "{%s} | {%lg}", "NUM", node->value.number);
+            break;
+        case VAR:
+            fprintf(graph_file, "{%s} | {%c}", "VAR", node->value.var);
+            break;
+    }
+    fprintf(graph_file, " | {%s | %s}}\"];\n",
+            (node->left) ? "left" : "(nil)", (node->right) ? "right" : "(nil)");
+}
+
 void NodesCreator(Forest *tree, Node *node, FILE *graph_file, size_t *index)
 {
     GONDON(tree)
@@ -367,14 +390,8 @@ void NodesCreator(Forest *tree, Node *node, FILE *graph_file, size_t *index)
     GONDON(graph_file)
     GONDON(index)
 
-    // if (*index == 0) {
-    //     fprintf(graph_file, "\tnode_%p [label = \"{{%s} | {%p} | {left | %p} | {right | %p} | {parent | %p} | {root_dist | %zd}}\"];\n",
-    //             node, node->value, node, node->left, node->right, node->parent, node->root_dist);
-    //     fprintf(graph_file, "\t{rank = %zd; node_%p;}\n\n", node->root_dist, node);
-    // }
     if (*index == 0) {
-        fprintf(graph_file, "\tnode_%p [label = \"{{%s} | {%s | %s}}\"];\n",
-                node, node->value, (node->left) ? "yes" : "(nil)", (node->right) ? "no" : "(nil)");
+        NodePrintGrViz(tree, node, graph_file);
         fprintf(graph_file, "\t{rank = %zd; node_%p;}\n\n", node->root_dist, node);
     }
     if (node->left) {
@@ -395,19 +412,17 @@ void CreateLeftNode(Forest *tree, Node *node, FILE *graph_file, size_t *index)
     GONDON(graph_file)
     GONDON(index)
 
+    NodePrintGrViz(tree, node->left, graph_file);
     fprintf(graph_file,
-        "\tnode_%p [label = \"{{%s} | {%s | %s}}\"];\n"
         "\t{rank = %zd; node_%p;}\n"
         "\tnode_%p -> node_%p [color = green];\n\n",
-        node->left, node->left->value, (node->left->left) ? "yes" : "(nil)", (node->left->right) ? "no" : "(nil)",
         node->left->root_dist, node->left, node, node->left
     );
-
     ++(*index);
     fprintf(graph_file,
         "\tn_%zu [style = invis];\n"
         "\t{rank = %zd; n_%zu;}\n"
-        "\tnode_%p -> n_%zu ;\n\n",
+        "\tnode_%p -> n_%zu;\n\n",
         *index, node->left->root_dist, *index, node, *index);
 }
 
@@ -423,15 +438,13 @@ void CreateRightNode(Forest *tree, Node *node, FILE *graph_file, size_t *index)
         fprintf(graph_file,
             "\tn_%zu [style = invis];\n"
             "\t{rank = %zd; n_%zu;}\n"
-            "\tnode_%p -> n_%zu ;\n\n",
+            "\tnode_%p -> n_%zu;\n\n",
             *index, node->right->root_dist, *index, node, *index);
     }
-
+    NodePrintGrViz(tree, node->right, graph_file);
     fprintf(graph_file,
-        "\tnode_%p [label = \"{{%s} | {%s | %s}}\"];\n"
         "\t{rank = %zd; node_%p;}\n"
-        "\tnode_%p -> node_%p [color = red];\n\n",
-        node->right, node->right->value, (node->right->left) ? "yes" : "(nil)", (node->right->right) ? "no" : "(nil)",
+        "\tnode_%p -> node_%p [color = green];\n\n",
         node->right->root_dist, node->right, node, node->right
     );
 }
