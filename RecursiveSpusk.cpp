@@ -1,79 +1,77 @@
 #include "Library.h"
+#ifndef TREE_H
+    #include "Tree.h"
+#endif
+#include "DSL.h"
 
-const char *s = "10*2+5*(20*4+100)+1$";
+char *s = {};
 int p = 0;
 
-int GetG();
-int GetE();
-int GetT();
-int GetP();
-int GetN();
+Node *GetG(Forest *tree, char *string);
+Node *GetE(Forest *tree);
+Node *GetT(Forest *tree);
+Node *GetP(Forest *tree);
+Node *GetN(Forest *tree);
 
-int main()
-{
-    int val = GetG();
-    printf("%d\n", val);
-    return 0;
-}
-
-int GetG()
+Node *GetG(Forest *tree, char *string)
 {
     p = 0;
-    int val = GetE();
+    s = string;
+    Node *val = GetE(tree);
     assert(s[p] == '$');
     p++;
     return val;
 }
 
-int GetE()
+Node *GetE(Forest *tree)
 {
-    int val = GetT();
+    Node *val = GetT(tree);
     while(s[p] == '+' || s[p] == '-') {
         int op = s[p];
         p++;
-        int val2 = GetT();
+        Node *val2 = GetT(tree);
         if (op == '+')
-            val += val2;
+            val = _ADD(val, val2);
         else
-            val -= val2;
+            val = _SUB(val, val2);
     }
     return val;
 }
 
-int GetT()
+Node *GetT(Forest *tree)
 {
-    int val = GetP();
+    Node *val = GetP(tree);
     while(s[p] == '*' || s[p] == '/') {
         int op = s[p];
         p++;
-        int val2 = GetP();
+        Node *val2 = GetP(tree);
         if (op == '*')
-            val *= val2;
+            val = _MUL(val, val2);
         else
-            val /= val2;
+            val = _DIV(val, val2);
     }
     return val;
 }
 
-int GetP()
+Node *GetP(Forest *tree)
 {
-    int val = 0;
+    Node *val = NULL;
     if (s[p] == '(') {
         p++;
-        val = GetE();
+        val = GetE(tree);
         assert(s[p] == ')');
         p++;
         return val;
     }
-    return GetN();
+    return GetN(tree);
 }
 
-int GetN()
+Node *GetN(Forest *tree)
 {
-    int val = 0;
+    double val = 0;
     while ('0' <= s[p] && s[p] <= '9') {
         val = val * 10 + s[p] - '0';
         p++;
     }
-    return val;
+    return _NUM(val);
 }

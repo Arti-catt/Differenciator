@@ -1,4 +1,5 @@
 #include "Library.h"
+#define TREE_H
 
 #define FOLDER_NAME     "DumpPictures"
 #define DUMP_FILE       "TreeDump.html"
@@ -57,7 +58,6 @@ struct Node {
     NValue  value;
     Node   *left;
     Node   *right;
-    ssize_t root_dist;
 };
 
 struct Forest {
@@ -74,18 +74,15 @@ struct Forest {
 
 void TreeInit(Forest *tree);
 
-Node *NewNode(NType type, NValue value, Node *left, Node *right);
-Node *New_OP(OpType op, Node *left, Node *right);
-Node *New_NUM(double num, Node *left, Node *right);
-Node *New_VAR(char var, Node *left, Node *right);
+Node *NewNode(Forest *tree, NType type, NValue value, Node *left, Node *right);
 
 void Link(int mode, Forest *tree, Node *parent, Node *node);
 void DeleteNode(Forest *tree, Node *node);
 void TreeDestroy(Forest *tree);
+Node *CopyBranch(Forest *tree, Node *node);
 
 void TreePrint(Forest *tree, const Node *node, FILE *file_out);
 void WritePreorder(Forest *tree);
 
 Node *Chitalochka(Forest *tree, Node *parent, FILE *read_file);
-
 void Dump(Forest *tree, Node *node, int mode LOCAL_PARS);

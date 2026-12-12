@@ -3,31 +3,95 @@ digraph G {
 	node [shape = Mrecord, color = darkred, style = filled, fillcolor = darkorange];
 	edge [penwidth = 2];
 
-	node_0x56c84ff7b550 [label = "{{OP} | {ADD} | {left | right}}"];
-	{rank = 0; node_0x56c84ff7b550;}
-
-	node_0x56c84ff7b520 [label = "{{NUM} | {10.5} | {(nil) | (nil)}}"];
-	{rank = 0; node_0x56c84ff7b520;}
-	node_0x56c84ff7b550 -> node_0x56c84ff7b520 [color = green];
+	node_0x5c746fc37070 [label = "{{OP} | {SUB} | {left | right}}"];
+	node_0x5c746fc37040 [label = "{{OP} | {ADD} | {left | right}}"];
+	node_0x5c746fc37070 -> node_0x5c746fc37040 [color = green];
 
 	n_1 [style = invis];
-	{rank = 0; n_1;}
-	node_0x56c84ff7b550 -> n_1;
+	node_0x5c746fc37070 -> n_1;
 
-	node_0x56c84ff7b4f0 [label = "{{OP} | {MUL} | {left | right}}"];
-	{rank = 0; node_0x56c84ff7b4f0;}
-	node_0x56c84ff7b550 -> node_0x56c84ff7b4f0 [color = green];
-
-	node_0x56c84ff7b4c0 [label = "{{VAR} | {x} | {(nil) | (nil)}}"];
-	{rank = 0; node_0x56c84ff7b4c0;}
-	node_0x56c84ff7b4f0 -> node_0x56c84ff7b4c0 [color = green];
+	node_0x5c746fc37010 [label = "{{NUM} | {0} | {(nil) | (nil)}}"];
+	node_0x5c746fc37040 -> node_0x5c746fc37010 [color = green];
 
 	n_2 [style = invis];
-	{rank = 0; n_2;}
-	node_0x56c84ff7b4f0 -> n_2;
+	node_0x5c746fc37040 -> n_2;
 
-	node_0x56c84ff7b490 [label = "{{NUM} | {2} | {(nil) | (nil)}}"];
-	{rank = 0; node_0x56c84ff7b490;}
-	node_0x56c84ff7b4f0 -> node_0x56c84ff7b490 [color = green];
+	node_0x5c746fc36fe0 [label = "{{OP} | {ADD} | {left | right}}"];
+	node_0x5c746fc37040 -> node_0x5c746fc36fe0 [color = green];
+
+	node_0x5c746fc36fb0 [label = "{{OP} | {MUL} | {left | right}}"];
+	node_0x5c746fc36fe0 -> node_0x5c746fc36fb0 [color = green];
+
+	n_3 [style = invis];
+	node_0x5c746fc36fe0 -> n_3;
+
+	node_0x5c746fc36f80 [label = "{{NUM} | {0} | {(nil) | (nil)}}"];
+	node_0x5c746fc36fb0 -> node_0x5c746fc36f80 [color = green];
+
+	n_4 [style = invis];
+	node_0x5c746fc36fb0 -> n_4;
+
+	node_0x5c746fc36f50 [label = "{{NUM} | {3} | {(nil) | (nil)}}"];
+	node_0x5c746fc36fb0 -> node_0x5c746fc36f50 [color = green];
+
+	node_0x5c746fc36f20 [label = "{{OP} | {MUL} | {left | right}}"];
+	node_0x5c746fc36fe0 -> node_0x5c746fc36f20 [color = green];
+
+	node_0x5c746fc36ef0 [label = "{{NUM} | {2} | {(nil) | (nil)}}"];
+	node_0x5c746fc36f20 -> node_0x5c746fc36ef0 [color = green];
+
+	n_5 [style = invis];
+	node_0x5c746fc36f20 -> n_5;
+
+	node_0x5c746fc36ec0 [label = "{{NUM} | {0} | {(nil) | (nil)}}"];
+	node_0x5c746fc36f20 -> node_0x5c746fc36ec0 [color = green];
+
+	node_0x5c746fc36e90 [label = "{{OP} | {DIV} | {left | right}}"];
+	node_0x5c746fc37070 -> node_0x5c746fc36e90 [color = green];
+
+	node_0x5c746fc36e60 [label = "{{OP} | {SUB} | {left | right}}"];
+	node_0x5c746fc36e90 -> node_0x5c746fc36e60 [color = green];
+
+	n_6 [style = invis];
+	node_0x5c746fc36e90 -> n_6;
+
+	node_0x5c746fc36e30 [label = "{{OP} | {MUL} | {left | right}}"];
+	node_0x5c746fc36e60 -> node_0x5c746fc36e30 [color = green];
+
+	n_7 [style = invis];
+	node_0x5c746fc36e60 -> n_7;
+
+	node_0x5c746fc36e00 [label = "{{NUM} | {0} | {(nil) | (nil)}}"];
+	node_0x5c746fc36e30 -> node_0x5c746fc36e00 [color = green];
+
+	n_8 [style = invis];
+	node_0x5c746fc36e30 -> n_8;
+
+	node_0x5c746fc36dd0 [label = "{{NUM} | {69} | {(nil) | (nil)}}"];
+	node_0x5c746fc36e30 -> node_0x5c746fc36dd0 [color = green];
+
+	node_0x5c746fc36da0 [label = "{{OP} | {MUL} | {left | right}}"];
+	node_0x5c746fc36e60 -> node_0x5c746fc36da0 [color = green];
+
+	node_0x5c746fc36d70 [label = "{{NUM} | {10} | {(nil) | (nil)}}"];
+	node_0x5c746fc36da0 -> node_0x5c746fc36d70 [color = green];
+
+	n_9 [style = invis];
+	node_0x5c746fc36da0 -> n_9;
+
+	node_0x5c746fc36d40 [label = "{{NUM} | {0} | {(nil) | (nil)}}"];
+	node_0x5c746fc36da0 -> node_0x5c746fc36d40 [color = green];
+
+	node_0x5c746fc36d10 [label = "{{OP} | {MUL} | {left | right}}"];
+	node_0x5c746fc36e90 -> node_0x5c746fc36d10 [color = green];
+
+	node_0x5c746fc36ce0 [label = "{{NUM} | {69} | {(nil) | (nil)}}"];
+	node_0x5c746fc36d10 -> node_0x5c746fc36ce0 [color = green];
+
+	n_10 [style = invis];
+	node_0x5c746fc36d10 -> n_10;
+
+	node_0x5c746fc36cb0 [label = "{{NUM} | {69} | {(nil) | (nil)}}"];
+	node_0x5c746fc36d10 -> node_0x5c746fc36cb0 [color = green];
 
 }

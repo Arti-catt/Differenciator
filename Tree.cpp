@@ -7,15 +7,14 @@
     #define DEBUG(...)
 #endif
 
-#define NUMBER_ERRORS 7
+#define NUMBER_ERRORS 6
 
 enum Errors {
     NON_ERR          = 0b0000000000,
-    NON_CONNECT      = 0b0000000001,
+    INCORRECT_SIZE   = 0b0000000001,
     INCORRECT_VALUE  = 0b0000000010,
     FATAL_ERR        = 0b0000000100,
     SYSTEM_ERR       = 0b0000001000,
-    INCORRECT_DIST   = 0b0000010000,
     INIT_ERR         = 0b0000100000,
 };
 
@@ -31,7 +30,7 @@ FILE *dump_file = fopen(DUMP_FILE, "wa");
 ErrMessages *StructsErrCreator();
 
 int TreeVerify(Forest *tree, int mode LOCAL_PARS);
-void RecVerify(Forest *tree, Node *node);
+void RecVerify(Forest *tree, Node *node, size_t *count);
 void ErrorShredder(Forest *tree);
 
 void TreeRecPrint(Forest *tree, const Node *node, FILE *file_out);
@@ -44,10 +43,11 @@ void DumpState(int mode);
 
 void DumpPicture(Forest *tree, Node *node);
 void WriteGeneralPart(FILE *graph_file);
+
 void NodesCreator(Forest *tree, Node *node, FILE *graph_file, size_t *index);
 const char *OpToStr(Node *node);
 void NodePrintGrViz(Forest *tree, Node *node, FILE *graph_file);
-
+void CreateInvis(Node *node, FILE *graph_file, size_t *index);
 void CreateLeftNode(Forest *tree, Node *node, FILE *graph_file, size_t *index);
 void CreateRightNode(Forest *tree, Node *node, FILE *graph_file, size_t *index);
 
@@ -59,12 +59,16 @@ void ClearNameEnd(char *graph_name, int symbol);
 int TreeVerify(Forest *tree, int mode LOCAL_PARS)
 {
     GONDON(tree)
-        
+
     if (tree->root == NULL)
         tree->err += INIT_ERR;
 
-    RecVerify(tree, tree->root);
-
+    size_t count = 0;
+    RecVerify(tree, tree->root, &count);
+    if (count != tree->size) {
+        tree->err += INCORRECT_SIZE;
+    }
+    printf("Count: %zu\n", count);
     #ifdef TREE_DEBUG
         Dump(tree, tree->root, mode, function, file, line);
     #else
@@ -73,18 +77,15 @@ int TreeVerify(Forest *tree, int mode LOCAL_PARS)
     return tree->err;
 }
 
-void RecVerify(Forest *tree, Node *node)
+void RecVerify(Forest *tree, Node *node, size_t *count)
 {
     GONDON(tree)
-    // if (node->value.str_name == NULL && (tree->err & INCORRECT_VALUE) == 0)
-        // tree->err += INCORRECT_VALUE;
+    if (node == NULL)
+        return;
 
-    if (node->left) {
-        RecVerify(tree, node->left);
-    }
-    if (node->right) {
-        RecVerify(tree, node->right);
-    }
+    (*count)++;
+    RecVerify(tree, node->left, count);
+    RecVerify(tree, node->right, count);
 }
 
 void ErrorShredder(Forest *tree)
@@ -117,30 +118,16 @@ void TreeInit(Forest *tree)
     CommandsCreator(tree);
 }
 
-Node *New_OP(OpType op, Node *left, Node *right)
-{
-    return NewNode(OP, (NValue) {.op = op}, left, right);
-}
-
-Node *New_NUM(double num, Node *left, Node *right)
-{
-    return NewNode(NUM, (NValue) {.number = num}, left, right);
-}
-
-Node *New_VAR(char var, Node *left, Node *right)
-{
-    return NewNode(VAR, (NValue) {.var = var}, left, right);
-}
-
-Node *NewNode(NType type, NValue value, Node *left, Node *right)
+Node *NewNode(Forest *tree, NType type, NValue value, Node *left, Node *right)
 {
     Node *node = (Node *) calloc(1, sizeof(Node));
     GONDON(node)
 
-    node->type = type;
+    node->type  = type;
     node->value = value;
-    node->left = left;
+    node->left  = left;
     node->right = right;
+    tree->size++;
 
     return node;
 }
@@ -158,6 +145,16 @@ void DeleteNode(Forest *tree, Node *node)
     memset(node, 0, sizeof(Node));
     free(node);
     // if (tree->root) Dump(tree, tree->root, AFTER LOCAL_ARGS);
+}
+
+Node *CopyBranch(Forest *tree, Node *node)
+{
+    GONDON(tree)
+    if (node == NULL)
+        return NULL;
+    Node *left  = CopyBranch(tree, node->left);
+    Node *right = CopyBranch(tree, node->right);
+    return NewNode(tree, node->type, node->value, left, right);
 }
 
 void TreePrint(Forest *tree, const Node *node, FILE *file_out)
@@ -180,9 +177,9 @@ void TreeRecPrint(Forest *tree, const Node *node, FILE *file_out)
     GONDON(node)
 
     switch(node->type) {
-        case OP:  fprintf(file_out, "%d", node->value.op);      break;
-        case NUM: fprintf(file_out, "%lg", node->value.number); break;
-        case VAR: fprintf(file_out, "%c", node->value.var);     break;
+        case OP:  fprintf(file_out, "(%d", node->value.op);      break; // TODO: think about
+        case NUM: fprintf(file_out, "(%lg", node->value.number); break;
+        case VAR: fprintf(file_out, "(%c", node->value.var);     break;
         default:  tree->err += FATAL_ERR;                       return;
     }
     if (node->left)
@@ -259,11 +256,10 @@ ErrMessages *StructsErrCreator()
 {
     static ErrMessages err_list[NUMBER_ERRORS] = {
         {NON_ERR,         "Errcode = 0, non errors in program"       },
-        {NON_CONNECT,     "Incorrect connection between nodes"       },
+        {INCORRECT_SIZE,  "Incorrect size of the tree"               },
         {INCORRECT_VALUE, "Incorrect value in the node"              },
         {FATAL_ERR,       "Exotic error like problem in switch"      },
         {SYSTEM_ERR,      "Function system worked incorrect"         },
-        {INCORRECT_DIST,  "Incorrect distance between root and node" },
         {INIT_ERR,        "Error in the root node"                   },
     };
     return err_list;
@@ -303,13 +299,10 @@ void DumpState(int mode)
 {
     switch(mode) {
         case BEFORE:
-            fprintf(dump_file, "(BEFORE)");
-            break;
+            fprintf(dump_file, "(BEFORE)"); break;
         case AFTER:
-            fprintf(dump_file, "(AFTER)");
-            break;
-        default:
-            break;
+            fprintf(dump_file, "(AFTER)");  break;
+        default: break;
     }
     fprintf(dump_file, "</span>\n");
 }
@@ -354,7 +347,7 @@ const char *OpToStr(Node *node)
 
     switch (node->value.op) {
         case OP_ADD: return "ADD";
-        case OP_SUB: return "NUM";
+        case OP_SUB: return "SUB";
         case OP_MUL: return "MUL";
         case OP_DIV: return "DIV";
         default:     return NULL;
@@ -386,14 +379,11 @@ void NodePrintGrViz(Forest *tree, Node *node, FILE *graph_file)
 void NodesCreator(Forest *tree, Node *node, FILE *graph_file, size_t *index)
 {
     GONDON(tree)
-    GONDON(node)
     GONDON(graph_file)
     GONDON(index)
 
-    if (*index == 0) {
+    if (*index == 0)
         NodePrintGrViz(tree, node, graph_file);
-        fprintf(graph_file, "\t{rank = %zd; node_%p;}\n\n", node->root_dist, node);
-    }
     if (node->left) {
         CreateLeftNode(tree, node, graph_file, index);
         NodesCreator(tree, node->left, graph_file, index);
@@ -402,51 +392,35 @@ void NodesCreator(Forest *tree, Node *node, FILE *graph_file, size_t *index)
         CreateRightNode(tree, node, graph_file, index);
         NodesCreator(tree, node->right, graph_file, index);
     }
-    return;
 }
 
 void CreateLeftNode(Forest *tree, Node *node, FILE *graph_file, size_t *index)
 {
-    GONDON(tree)
-    GONDON(node)
-    GONDON(graph_file)
-    GONDON(index)
+    GONDON(tree) GONDON(node) GONDON(graph_file) GONDON(index)
 
     NodePrintGrViz(tree, node->left, graph_file);
-    fprintf(graph_file,
-        "\t{rank = %zd; node_%p;}\n"
-        "\tnode_%p -> node_%p [color = green];\n\n",
-        node->left->root_dist, node->left, node, node->left
-    );
-    ++(*index);
-    fprintf(graph_file,
-        "\tn_%zu [style = invis];\n"
-        "\t{rank = %zd; n_%zu;}\n"
-        "\tnode_%p -> n_%zu;\n\n",
-        *index, node->left->root_dist, *index, node, *index);
+    fprintf(graph_file, "\tnode_%p -> node_%p [color = green];\n\n", node, node->left);
+    CreateInvis(node, graph_file, index);
 }
 
 void CreateRightNode(Forest *tree, Node *node, FILE *graph_file, size_t *index)
 {
-    GONDON(tree)
-    GONDON(node)
-    GONDON(graph_file)
-    GONDON(index)
+    GONDON(tree) GONDON(node) GONDON(graph_file) GONDON(index)
 
-    if (node->left == NULL) {
-        ++(*index);
-        fprintf(graph_file,
-            "\tn_%zu [style = invis];\n"
-            "\t{rank = %zd; n_%zu;}\n"
-            "\tnode_%p -> n_%zu;\n\n",
-            *index, node->right->root_dist, *index, node, *index);
-    }
+    if (node->left == NULL)
+        CreateInvis(node, graph_file, index);
+
     NodePrintGrViz(tree, node->right, graph_file);
+    fprintf(graph_file, "\tnode_%p -> node_%p [color = green];\n\n", node, node->right);
+}
+
+void CreateInvis(Node *node, FILE *graph_file, size_t *index)
+{
+    ++(*index);
     fprintf(graph_file,
-        "\t{rank = %zd; node_%p;}\n"
-        "\tnode_%p -> node_%p [color = green];\n\n",
-        node->right->root_dist, node->right, node, node->right
-    );
+        "\tn_%zu [style = invis];\n"
+        "\tnode_%p -> n_%zu;\n\n",
+        *index, node, *index);
 }
 
 void CommandsCreator(Forest *tree)
