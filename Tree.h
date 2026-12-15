@@ -40,15 +40,23 @@ enum NType {
     VAR,
 };
 
+static const int number_of_unar = 4;
+
 enum OpType {
     OP_ADD,
     OP_SUB,
     OP_MUL,
     OP_DIV,
+    OP_POW,
+
+    OP_SIN,
+    OP_COS,
+    OP_TG,
+    OP_CTG,
 };
 
 union NValue {
-    char var;
+    const char *var;
     double number;
     OpType op;
 };

@@ -8,3 +8,4 @@
 #define GREEN_F         "\033[42m"
 #define MASLO           "\033[1;37m"
 #define RES             "\033[0m"
+#define ORANGE          "\033[34m"

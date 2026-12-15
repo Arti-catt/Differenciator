@@ -1,4 +1,5 @@
 // #define TREE_DEBUG
+#define TREE_VERIFY_ON
 #include "Tree.h"
 
 #ifdef TREE_DEBUG
@@ -18,18 +19,23 @@ enum Errors {
     INIT_ERR         = 0b0000100000,
 };
 
-#define TREE_VERIFY(mode)                                                               \
-    if (TreeVerify(tree, mode LOCAL_ARGS) != NON_ERR) {                                 \
-        fprintf(stderr, "Function: %s, file: %s:%d\nVERIFICATION %sERROR%s\n",          \
-            __FUNCTION__, __FILE__, __LINE__, RED, RES);                                \
-        return;                                                                         \
-    }
+#ifdef TREE_VERIFY_ON
+    #define TREE_VERIFY(mode)                                                               \
+        if (TreeVerify(tree, mode LOCAL_ARGS) != NON_ERR) {                                 \
+            fprintf(stderr, "Function: %s, file: %s:%d\nVERIFICATION %sERROR%s\n",          \
+                __FUNCTION__, __FILE__, __LINE__, RED, RES);                                \
+            return;                                                                         \
+        }
+#else
+    #define TREE_VERIFY(mode)
+#endif
+
 
 FILE *dump_file = fopen(DUMP_FILE, "wa");
 
 ErrMessages *StructsErrCreator();
 
-int TreeVerify(Forest *tree, int mode LOCAL_PARS);
+int  TreeVerify(Forest *tree, int mode LOCAL_PARS);
 void RecVerify(Forest *tree, Node *node, size_t *count);
 void ErrorShredder(Forest *tree);
 
@@ -68,7 +74,7 @@ int TreeVerify(Forest *tree, int mode LOCAL_PARS)
     if (count != tree->size) {
         tree->err += INCORRECT_SIZE;
     }
-    printf("Count: %zu\n", count);
+
     #ifdef TREE_DEBUG
         Dump(tree, tree->root, mode, function, file, line);
     #else
@@ -179,7 +185,7 @@ void TreeRecPrint(Forest *tree, const Node *node, FILE *file_out)
     switch(node->type) {
         case OP:  fprintf(file_out, "(%d", node->value.op);      break; // TODO: think about
         case NUM: fprintf(file_out, "(%lg", node->value.number); break;
-        case VAR: fprintf(file_out, "(%c", node->value.var);     break;
+        case VAR: fprintf(file_out, "(%s", node->value.var);     break;
         default:  tree->err += FATAL_ERR;                       return;
     }
     if (node->left)
@@ -335,7 +341,7 @@ void WriteGeneralPart(FILE *graph_file)
         "digraph G {\n"
         // "\tnodesep = \"0.25\";\n"
         "\tbgcolor = \"transparent\";\n"  // transparent
-        "\tnode [shape = Mrecord, color = darkred, style = filled, fillcolor = darkorange];\n"
+        "\tnode [bos = rounded, color = darkred, style = filled, fillcolor = darkorange];\n"
         "\tedge [penwidth = 2];\n"
     );
     fprintf(graph_file, "\n");
@@ -350,6 +356,11 @@ const char *OpToStr(Node *node)
         case OP_SUB: return "SUB";
         case OP_MUL: return "MUL";
         case OP_DIV: return "DIV";
+        case OP_POW: return "POW";
+        case OP_SIN: return "SIN";
+        case OP_COS: return "COS";
+        case OP_TG:  return "TG";
+        case OP_CTG: return "CTG";
         default:     return NULL;
     }
 }
@@ -358,22 +369,21 @@ void NodePrintGrViz(Forest *tree, Node *node, FILE *graph_file)
 {
     GONDON(tree)
     GONDON(graph_file)
-
-    fprintf(graph_file, "\tnode_%p [label = \"{", node);
+    fprintf(graph_file, "\tnode_%p ", node);
 
     switch (node->type) {
         case OP:
-            fprintf(graph_file, "{%s} | {%s}", "OP", OpToStr(node));
+            fprintf(graph_file, "[fillcolor = orchid; label = \"%s\"];", OpToStr(node));
             break;
         case NUM:
-            fprintf(graph_file, "{%s} | {%lg}", "NUM", node->value.number);
+            fprintf(graph_file, "[fillcolor = darkorange; label = \"%lg\"];", node->value.number);
             break;
         case VAR:
-            fprintf(graph_file, "{%s} | {%c}", "VAR", node->value.var);
+            fprintf(graph_file, "[fillcolor = turquoise; label = \"%s\"];", node->value.var);
             break;
     }
-    fprintf(graph_file, " | {%s | %s}}\"];\n",
-            (node->left) ? "left" : "(nil)", (node->right) ? "right" : "(nil)");
+    // fprintf(graph_file, " | {%s | %s}}\"];\n",
+            // (node->left) ? "left" : "(nil)", (node->right) ? "right" : "(nil)");
 }
 
 void NodesCreator(Forest *tree, Node *node, FILE *graph_file, size_t *index)
@@ -400,15 +410,15 @@ void CreateLeftNode(Forest *tree, Node *node, FILE *graph_file, size_t *index)
 
     NodePrintGrViz(tree, node->left, graph_file);
     fprintf(graph_file, "\tnode_%p -> node_%p [color = green];\n\n", node, node->left);
-    CreateInvis(node, graph_file, index);
+    // CreateInvis(node, graph_file, index);
 }
 
 void CreateRightNode(Forest *tree, Node *node, FILE *graph_file, size_t *index)
 {
     GONDON(tree) GONDON(node) GONDON(graph_file) GONDON(index)
 
-    if (node->left == NULL)
-        CreateInvis(node, graph_file, index);
+    // if (node->left == NULL)
+        // CreateInvis(node, graph_file, index);
 
     NodePrintGrViz(tree, node->right, graph_file);
     fprintf(graph_file, "\tnode_%p -> node_%p [color = green];\n\n", node, node->right);
@@ -464,14 +474,6 @@ void AddBackgroundPicture(FILE *file_html)
     if (non_first)
         return;
 
-    fprintf(file_html,
-        "<body style =\"background-color: black; color: white;\">\n"
-        // "background-image: url(\'/home/solo/Documents/GitHub/Doubly-Linked-List/kaneki_bubble_small.jpg\'); "
-        // "background-size: cover; "
-        // "background-repeat: no-repeat;"
-        // "background-position: center; "
-        // "background-attachment: fixed; "
-        // "color: white;\">\n"
-    );
+    fprintf(file_html, "<body style =\"background-color: black; color: white;\">\n");
     non_first = true;
 }
