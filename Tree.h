@@ -66,6 +66,7 @@ struct Node {
     NValue  value;
     Node   *left;
     Node   *right;
+    Node   *parent;
 };
 
 struct Forest {

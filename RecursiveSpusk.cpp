@@ -40,7 +40,6 @@ Unar *CreateOperations()
     };
     return un_oper;
 }
-
 void SyntaxError(Spusk *data)
 {
     GONDON(data)
@@ -171,7 +170,7 @@ bool CheckP(Forest *tree, Spusk *data, const char *func, int offset, int *func_t
     if (offset != 2 && offset != 3 || isdigit(func[0]) || func[0] == '-') {    // Optimization
         return true;
     }
-    *func_type = CheckFunc(tree, data, func);
+    *func_type = CheckFunc(tree, data, func);   // Check
     if (*func_type < 0) {
         return true;
     }
@@ -182,7 +181,7 @@ int CheckFunc(Forest *tree, Spusk *data, const char *func)
 {
     GONDON(tree)
     for (int i = 0; i < number_of_unar; i++) {
-        printf("name: %s, func: %s\n", data->un_oper[i].name, func);
+        // printf("name: %s, func: %s\n", data->un_oper[i].name, func);
         if (strcmp(data->un_oper[i].name, func) != 0)
             continue;
         return data->un_oper[i].type;

@@ -6,4 +6,5 @@
 #include <sys/file.h>
 #include <unistd.h>
 #include <ctype.h>
+#include <cmath>
 #include "colors.h"

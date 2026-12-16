@@ -3,42 +3,16 @@ digraph G {
 	node [bos = rounded, color = darkred, style = filled, fillcolor = darkorange];
 	edge [penwidth = 2];
 
-	node_0x5ff9274410c0 [fillcolor = orchid; label = "DIV"];	node_0x5ff927441090 [fillcolor = orchid; label = "SUB"];	node_0x5ff9274410c0 -> node_0x5ff927441090 [color = green];
+	node_0x588c7cb23010 [fillcolor = orchid; label = "SUB"];	node_0x588c7cb22fe0 [fillcolor = darkorange; label = "0"];	node_0x588c7cb23010 -> node_0x588c7cb22fe0 [color = green];
 
-	node_0x5ff927441090 [fillcolor = orchid; label = "SUB"];	node_0x5ff927441060 [fillcolor = orchid; label = "MUL"];	node_0x5ff927441090 -> node_0x5ff927441060 [color = green];
+	node_0x588c7cb22fe0 [fillcolor = darkorange; label = "0"];	node_0x588c7cb22e90 [fillcolor = orchid; label = "MUL"];	node_0x588c7cb23010 -> node_0x588c7cb22e90 [color = green];
 
-	node_0x5ff927441060 [fillcolor = orchid; label = "MUL"];	node_0x5ff927441030 [fillcolor = darkorange; label = "0"];	node_0x5ff927441060 -> node_0x5ff927441030 [color = green];
+	node_0x588c7cb22e90 [fillcolor = orchid; label = "MUL"];	node_0x588c7cb22e60 [fillcolor = turquoise; label = "y"];	node_0x588c7cb22e90 -> node_0x588c7cb22e60 [color = green];
 
-	node_0x5ff927441030 [fillcolor = darkorange; label = "0"];	node_0x5ff927441000 [fillcolor = orchid; label = "TG"];	node_0x5ff927441060 -> node_0x5ff927441000 [color = green];
+	node_0x588c7cb22e60 [fillcolor = turquoise; label = "y"];	node_0x588c7cb22e00 [fillcolor = orchid; label = "MUL"];	node_0x588c7cb22e90 -> node_0x588c7cb22e00 [color = green];
 
-	node_0x5ff927441000 [fillcolor = orchid; label = "TG"];	node_0x5ff927440fd0 [fillcolor = turquoise; label = "x"];	node_0x5ff927441000 -> node_0x5ff927440fd0 [color = green];
+	node_0x588c7cb22e00 [fillcolor = orchid; label = "MUL"];	node_0x588c7cb22dd0 [fillcolor = darkorange; label = "2"];	node_0x588c7cb22e00 -> node_0x588c7cb22dd0 [color = green];
 
-	node_0x5ff927440fd0 [fillcolor = turquoise; label = "x"];	node_0x5ff927440fa0 [fillcolor = orchid; label = "MUL"];	node_0x5ff927441090 -> node_0x5ff927440fa0 [color = green];
+	node_0x588c7cb22dd0 [fillcolor = darkorange; label = "2"];	node_0x588c7cb22d70 [fillcolor = turquoise; label = "x"];	node_0x588c7cb22e00 -> node_0x588c7cb22d70 [color = green];
 
-	node_0x5ff927440fa0 [fillcolor = orchid; label = "MUL"];	node_0x5ff927440f70 [fillcolor = darkorange; label = "1"];	node_0x5ff927440fa0 -> node_0x5ff927440f70 [color = green];
-
-	node_0x5ff927440f70 [fillcolor = darkorange; label = "1"];	node_0x5ff927440f40 [fillcolor = orchid; label = "MUL"];	node_0x5ff927440fa0 -> node_0x5ff927440f40 [color = green];
-
-	node_0x5ff927440f40 [fillcolor = orchid; label = "MUL"];	node_0x5ff927440f10 [fillcolor = orchid; label = "DIV"];	node_0x5ff927440f40 -> node_0x5ff927440f10 [color = green];
-
-	node_0x5ff927440f10 [fillcolor = orchid; label = "DIV"];	node_0x5ff927440ee0 [fillcolor = darkorange; label = "1"];	node_0x5ff927440f10 -> node_0x5ff927440ee0 [color = green];
-
-	node_0x5ff927440ee0 [fillcolor = darkorange; label = "1"];	node_0x5ff927440eb0 [fillcolor = orchid; label = "POW"];	node_0x5ff927440f10 -> node_0x5ff927440eb0 [color = green];
-
-	node_0x5ff927440eb0 [fillcolor = orchid; label = "POW"];	node_0x5ff927440e80 [fillcolor = orchid; label = "COS"];	node_0x5ff927440eb0 -> node_0x5ff927440e80 [color = green];
-
-	node_0x5ff927440e80 [fillcolor = orchid; label = "COS"];	node_0x5ff927440e50 [fillcolor = turquoise; label = "x"];	node_0x5ff927440e80 -> node_0x5ff927440e50 [color = green];
-
-	node_0x5ff927440e50 [fillcolor = turquoise; label = "x"];	node_0x5ff927440e20 [fillcolor = darkorange; label = "2"];	node_0x5ff927440eb0 -> node_0x5ff927440e20 [color = green];
-
-	node_0x5ff927440e20 [fillcolor = darkorange; label = "2"];	node_0x5ff927440df0 [fillcolor = darkorange; label = "1"];	node_0x5ff927440f40 -> node_0x5ff927440df0 [color = green];
-
-	node_0x5ff927440df0 [fillcolor = darkorange; label = "1"];	node_0x5ff927440dc0 [fillcolor = orchid; label = "POW"];	node_0x5ff9274410c0 -> node_0x5ff927440dc0 [color = green];
-
-	node_0x5ff927440dc0 [fillcolor = orchid; label = "POW"];	node_0x5ff927440d90 [fillcolor = orchid; label = "TG"];	node_0x5ff927440dc0 -> node_0x5ff927440d90 [color = green];
-
-	node_0x5ff927440d90 [fillcolor = orchid; label = "TG"];	node_0x5ff927440d60 [fillcolor = turquoise; label = "x"];	node_0x5ff927440d90 -> node_0x5ff927440d60 [color = green];
-
-	node_0x5ff927440d60 [fillcolor = turquoise; label = "x"];	node_0x5ff927440d30 [fillcolor = darkorange; label = "2"];	node_0x5ff927440dc0 -> node_0x5ff927440d30 [color = green];
-
-	node_0x5ff927440d30 [fillcolor = darkorange; label = "2"];}
+	node_0x588c7cb22d70 [fillcolor = turquoise; label = "x"];}

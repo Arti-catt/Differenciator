@@ -30,9 +30,6 @@ enum Errors {
     #define TREE_VERIFY(mode)
 #endif
 
-
-FILE *dump_file = fopen(DUMP_FILE, "wa");
-
 ErrMessages *StructsErrCreator();
 
 int  TreeVerify(Forest *tree, int mode LOCAL_PARS);
@@ -45,7 +42,7 @@ void CommandsCreator(Forest *tree);
 
 void SkipSymbols(FILE *read_file);
 
-void DumpState(int mode);
+void DumpState(int mode, FILE *dump_file);
 
 void DumpPicture(Forest *tree, Node *node);
 void WriteGeneralPart(FILE *graph_file);
@@ -133,6 +130,10 @@ Node *NewNode(Forest *tree, NType type, NValue value, Node *left, Node *right)
     node->value = value;
     node->left  = left;
     node->right = right;
+    if (left)
+        node->left->parent = node;
+    if (right)
+        node->right->parent = node;
     tree->size++;
 
     return node;
@@ -140,16 +141,17 @@ Node *NewNode(Forest *tree, NType type, NValue value, Node *left, Node *right)
 
 void DeleteNode(Forest *tree, Node *node)
 {
-    GONDON(node)
+    GONDON(tree)
+    if (node == NULL)
+        return;
 
-    if (node->left)
-        DeleteNode(tree, node->left);
-
-    if (node->right)
-        DeleteNode(tree, node->right);
-
+    DeleteNode(tree, node->left);
+    DeleteNode(tree, node->right);
+    // if (node->parent)
+        // (node->parent->left == node) ? node->parent->left = NULL : node->parent->right = NULL;
     memset(node, 0, sizeof(Node));
     free(node);
+    tree->size--;
     // if (tree->root) Dump(tree, tree->root, AFTER LOCAL_ARGS);
 }
 
@@ -212,7 +214,6 @@ void TreeDestroy(Forest *tree)
     DeleteNode(tree, tree->root);
     memset(tree, 0, sizeof(Forest));
     tree = NULL;
-    fclose(dump_file);
 }
 
 // Node *Chitalochka(Forest *tree, Node *parent, FILE *read_file)
@@ -278,6 +279,9 @@ void Dump(Forest *tree, Node *node, int mode LOCAL_PARS)     // Work with HTML f
     GONDON(tree)
     GONDON(node)
 
+    static char dump_mode[2] = "w";
+    FILE *dump_file = fopen(DUMP_FILE, dump_mode);
+
     AddBackgroundPicture(dump_file);
     fprintf(dump_file,
         "<h1>Dumping_Tree<img src=\"https://magnotek.ru/wp-content/uploads/2018/07/g0R5.gif\" width=\"20\"></h1>\n"
@@ -287,7 +291,7 @@ void Dump(Forest *tree, Node *node, int mode LOCAL_PARS)     // Work with HTML f
         "Function: <span style=\"font-weight: bold;\">%s</span>",
         file, line, function
     );
-    DumpState(mode);
+    DumpState(mode, dump_file);
     ErrorShredder(tree);
     DumpPicture(tree, node);
 
@@ -299,9 +303,11 @@ void Dump(Forest *tree, Node *node, int mode LOCAL_PARS)     // Work with HTML f
         "<div style=\"text-align: center;\"><img src=\"/home/solo/Documents/GitHub/Differenciator/%s/%s\"></div>\n\n",
         FOLDER_NAME, tree->picture_name
     );
+    fclose(dump_file);
+    dump_mode[0] = 'a';
 }
 
-void DumpState(int mode)
+void DumpState(int mode, FILE *dump_file)
 {
     switch(mode) {
         case BEFORE:
@@ -470,10 +476,10 @@ void AddBackgroundPicture(FILE *file_html)
 {
     GONDON(file_html)
     
-    static int non_first = false;
-    if (non_first)
-        return;
+    // static int non_first = false;
+    // if (non_first)
+        // return;
 
     fprintf(file_html, "<body style =\"background-color: black; color: white;\">\n");
-    non_first = true;
+    // non_first = true;
 }
