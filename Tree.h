@@ -19,8 +19,9 @@ const int _len_command_ = 100;
 const int _word_len_    = 100;
 
 enum Side {
-    LEFT  = 0,
-    RIGHT = 1,
+    NO_SIDE = -1,
+    LEFT    =  0,
+    RIGHT   =  1,
 };
 
 enum Parametres {

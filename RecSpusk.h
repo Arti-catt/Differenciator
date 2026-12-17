@@ -3,8 +3,6 @@
 #endif
 #define REC_SPUSK_H
 
-static const char *file_in_name = "in.txt";    // Name of file for RecursiveSpusk
-
 struct Unar {
     OpType type;
     const char *name;

@@ -7,4 +7,5 @@
 #include <unistd.h>
 #include <ctype.h>
 #include <cmath>
+#include <time.h>
 #include "colors.h"

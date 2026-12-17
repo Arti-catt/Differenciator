@@ -6,6 +6,7 @@
 #include "RecSpusk.h"
 
 const size_t literal_size = 100;
+extern const char *FILE_IN_NAME;
 
 enum States {
     NON_FINDED = -1,
@@ -44,7 +45,7 @@ void SyntaxError(Spusk *data)
 {
     GONDON(data)
 
-    fprintf(stderr, "Syntax %sERROR%s in file \"%s\":\n", RED, RES, file_in_name);
+    fprintf(stderr, "Syntax %sERROR%s in file \"%s\":\n", RED, RES, FILE_IN_NAME);
 
     for (size_t i = 0; i < data->p; i++)
         fprintf(stderr, " ");
