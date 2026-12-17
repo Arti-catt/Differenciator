@@ -3,11 +3,12 @@
 \usepackage[T2A]{fontenc}
 \usepackage[russian]{babel}
 \usepackage{graphicx}
+\usepackage{float}
 \usepackage{amsmath}
 \usepackage[left=1.5cm, right=1.5cm, top=3cm, bottom=3cm]{geometry}
 
 \title{Перед вами \textbf{\LaTeX{}} Dump\\(Дифференциатор)}
-\author{от Кошкина Артёма\thanks{Спасибо Деду, Продве, PT и Полторашке}}
+\author{от Кошкина Артёма\thanks{Спасибо Деду, Продве, PT, Полторашке, "Неваляшке" и Дашке$\heartsuit$}}
 \date{Выполнен \today}
 \graphicspath{{/home/solo/Documents/GitHub/Differenciator}}
 
@@ -22,59 +23,33 @@
 
 \chapter{Производим вычисление производной}
 Ha повестке дня следующее выражение:
-\[\left(\sin\left(15*x^{3}+9\right)+\left(\cos\left(15*x-7\right)\right)^{3}\right)'\]
+\[\left(\sin\left(x\right)\right)'\]
 \section{Предварительные тёрки}
 Пффф, ну тут видно, что даже упрощать не надо. Как говорится, легчайшее для величайшего.
 \section{A-ля дифференцирование}
+
+\[\left(\sin\left(x\right)\right)'\]
+Исходя из простых правил дифференцирования производная такова:
+\[\cos\left(x\right)*1\]
 \section{Упрощение и окончание}
-Не вижу трудностей в дальнейшем упрощении этого чуда:
-\[\cos\left(15*x^{3}+9\right)*\left(0*x^{3}+15*3*x^{3-1}*1+0\right)+3*\left(\cos\left(15*x-7\right)\right)^{3-1}*(-1)*\sin\left(15*x-7\right)*\left(0*x+15*1-0\right)\]
-Даже первоклассник сможет так упростить:
-\[3-1=2\]
-Не вижу трудностей в дальнейшем упрощении этого чуда:
-\[\cos\left(15*x^{3}+9\right)*\left(0*x^{3}+15*3*x^{2}*1+0\right)+3*\left(\cos\left(15*x-7\right)\right)^{3-1}*(-1)*\sin\left(15*x-7\right)*\left(0*x+15*1-0\right)\]
-Не надо быть гениальным математиком для осознания этого факта:
-\[3-1=2\]
-Вот кого мы имеем:
-\[\cos\left(15*x^{3}+9\right)*\left(0*x^{3}+15*3*x^{2}*1+0\right)+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-1)*\sin\left(15*x-7\right)*\left(0*x+15*1-0\right)\]
-Всё гениальное просто, как это преобразование:
-\[15*1=15\]
-Вот что мы имеем:
-\[\cos\left(15*x^{3}+9\right)*\left(0*x^{3}+15*3*x^{2}*1+0\right)+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-1)*\sin\left(15*x-7\right)*\left(0*x+15-0\right)\]
-Даже считая эту производную в 5 часов утра, легко обнаружишь:
-\[0*x^{3}+15*3*x^{2}*1+0=0*x^{3}+15*3*x^{2}*1\]
-Вот к чему мы пришли:
-\[\cos\left(15*x^{3}+9\right)*\left(0*x^{3}+15*3*x^{2}*1\right)+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-1)*\sin\left(15*x-7\right)*\left(0*x+15-0\right)\]
-Вряд ли вызовет трудности такой шаг:
-\[0*x+15-0=0*x+15\]
-Виталя уже выпил после вычислений этого крокодильчика:
-\[\cos\left(15*x^{3}+9\right)*\left(0*x^{3}+15*3*x^{2}*1\right)+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-1)*\sin\left(15*x-7\right)*\left(0*x+15\right)\]
-Не надо быть гениальным математиком для осознания этого факта:
-\[15*3*x^{2}*1=15*3*x^{2}\]
-Осталось чуть-чуть, нужно лишь терпения размером с это выражение:
-\[\cos\left(15*x^{3}+9\right)*\left(0*x^{3}+15*3*x^{2}\right)+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-1)*\sin\left(15*x-7\right)*\left(0*x+15\right)\]
-Не надо быть гениальным математиком для осознания этого факта:
-\[15*3*x^{2}=45*3\]
-Ну тут уже цветочки остались:
-\[\cos\left(15*x^{3}+9\right)*\left(0*x^{3}+45*3\right)+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-1)*\sin\left(15*x-7\right)*\left(0*x+15\right)\]
-Даже первоклассник сможет так упростить:
-\[0*x^{3}=0\]
-Совсем немного, и можно будет поспать после того, как досчитаем это:
-\[\cos\left(15*x^{3}+9\right)*\left(0+45*3\right)+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-1)*\sin\left(15*x-7\right)*\left(0*x+15\right)\]
-Думаю, тут даже в глаза не надо долбиться:
-\[0*x=0\]
 Получается, остаётся обработать вот это выражение:
-\[\cos\left(15*x^{3}+9\right)*\left(0+45*3\right)+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-1)*\sin\left(15*x-7\right)*\left(0+15\right)\]
-Каждый легко может обнаружить:
-\[0+45*3=45*3\]
-Спасибо всем, кто дотерпел до этого выражения:
-\[\cos\left(15*x^{3}+9\right)*45*3+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-1)*\sin\left(15*x-7\right)*\left(0+15\right)\]
-Каждый легко может обнаружить:
-\[0+15=15\]
-Осталось чуть-чуть, нужно лишь терпения размером с это выражение:
-\[\cos\left(15*x^{3}+9\right)*45*3+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-1)*\sin\left(15*x-7\right)*15\]
-Вряд ли вызовет трудности такой шаг:
-\[(-1)*\sin\left(15*x-7\right)*15=(-15)*\sin\left(15*x-7\right)\]
-Итоговое выражение:
-\[\cos\left(15*x^{3}+9\right)*45*3+3*\left(\cos\left(15*x-7\right)\right)^{2}*(-15)*\sin\left(15*x-7\right)\]
+\[\cos\left(x\right)*1\]
+Самое очевидное из самых очевидных преобразований:
+\[\cos\left(x\right)*1=\cos\left(x\right)\]
+\textbf{Итоговое выражение:}
+\[\cos\left(x\right)\]
+\chapter{Наблюдаем графики}
+\section{Подготовка выражений}
+Сама функция:
+\[f(x)=\sin\left(x\right)\]
+Производная:
+\[f'\left(x\right)=\cos\left(x\right)\]
+Уравнение касательной в точке $x_0=1$:
+\[g\left(x\right)=0.540302*\left(x-1\right)+0.841471\]
+\newpage
+\section{Его величество график}
+\begin{figure}[H]
+	\includegraphics[width=0.9\textwidth]{Graphic}
+	\centering
+\end{figure}
 \end{document}

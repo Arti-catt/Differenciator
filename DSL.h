@@ -16,9 +16,12 @@
 #define _DR Diff(tree, node->right)
 #define _CL CopyBranch(tree, node->left)
 #define _CR CopyBranch(tree, node->right)
+#define _CT(node) CopyBranch(tree, node)
 
 #define _ISNUM(node) (node->type == NUM)
-#define _ISVAR(node) (node->type == VAR)
+#define _ISVAR(node) (node && node->type == VAR)
+#define _ISOP(node)  (node->type == OP)
+
 #define _ISADD(node) (node->type == OP && node->value.op == OP_ADD)
 #define _ISSUB(node) (node->type == OP && node->value.op == OP_SUB)
 #define _ISMUL(node) (node->type == OP && node->value.op == OP_MUL)
@@ -26,7 +29,7 @@
 #define _ISPOW(node) (node->type == OP && node->value.op == OP_POW)
 #define _ISSIN(node) (node->type == OP && node->value.op == OP_SIN)
 #define _ISCOS(node) (node->type == OP && node->value.op == OP_COS)
-#define _ISTG(node) (node->type == OP && node->value.op == OP_TG)
+#define _ISTG(node)  (node->type == OP && node->value.op == OP_TG)
 #define _ISCTG(node) (node->type == OP && node->value.op == OP_CTG)
 
 #define _ISZERO(node) (node->type == NUM && GetCmpSign(node->value.number, 0) == 0)
