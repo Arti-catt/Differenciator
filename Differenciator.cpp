@@ -9,7 +9,7 @@ const double DELT = 1e-5;
 const int cmd_size = 100;
 
 const char *TEX_NAME = "TexDump.tex";   // Name of file.tex for TexDump
-const char *FILE_IN_NAME = "in.txt";    // Name of file for RecursiveSpusk
+const char *FILE_IN_NAME = "test.txt";    // Name of file for RecursiveSpusk
 
 // Parametres for Graphics
 const char *POINTES_NAME_INITIAL = "points1.txt";
@@ -115,6 +115,7 @@ int main()
     Forest diff_tree = {};
     TreeInit(&diff_tree);
     diff_tree.root = Differenciation(&tree, tree.root);
+    diff_tree.count_pict = tree.count_pict + 1;
     diff_tree.size = tree.size;
     Dump(&diff_tree, diff_tree.root, BASE LOCAL_ARGS);
     // printf("%zu\n", diff_tree.size);
