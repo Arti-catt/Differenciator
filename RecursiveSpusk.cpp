@@ -38,6 +38,7 @@ Unar *CreateOperations()
         {OP_COS, "cos"},
         {OP_TG,  "tg" },
         {OP_CTG, "ctg"},
+        {OP_LN,  "ln"},
     };
     return un_oper;
 }

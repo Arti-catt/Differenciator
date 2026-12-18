@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.16)  18 DEC 2026 03:06
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.16)  18 DEC 2026 17:30
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -479,17 +479,26 @@ Package pdftex.def Info: meme1.png  used on input line 18.
 {\cyrillictext \CYRG \cyrl \cyra \cyrv \cyra } 1.
 [1
 
-] [2] [3]
+]
 {\cyrillictext \CYRG \cyrl \cyra \cyrv \cyra } 2.
-[4
+
+Overfull \hbox (133.27492pt too wide) detected at line 51
+\OML/cmm/m/it/10 f[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 x\OT1/cmr/m/n/10 ) = 1 \O
+MS/cmsy/m/n/10 ^^C \OML/cmm/m/it/10 x[] \OMS/cmsy/m/n/10 ^^C \OT1/cmr/m/n/10 1 
++ \OML/cmm/m/it/10 x \OMS/cmsy/m/n/10 ^^C [] \OT1/cmr/m/n/10 + [] \OMS/cmsy/m/n
+/10 ^^C [] [] ^^C \OT1/cmr/m/n/10 1 + \OML/cmm/m/it/10 x[] \OMS/cmsy/m/n/10 ^^C
+ []
+ []
+
+[2
 
 ]
-<Graphic.png, id=38, 803.0pt x 602.25pt>
+<Graphic.png, id=33, 803.0pt x 602.25pt>
 File: Graphic.png Graphic file (type png)
 <use Graphic.png>
-Package pdftex.def Info: Graphic.png  used on input line 96.
+Package pdftex.def Info: Graphic.png  used on input line 59.
 (pdftex.def)             Requested size: 476.03984pt x 357.04286pt.
- [5 <./Graphic.png>] (./TexDump.aux)
+ [3 <./Graphic.png>] (./TexDump.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -498,11 +507,11 @@ L3 programming layer <2024-01-22>
 Here is how much of TeX's memory you used:
  4702 strings out of 475583
  73172 string characters out of 5785558
- 1936975 words of memory out of 5000000
+ 1927975 words of memory out of 5000000
  26680 multiletter control sequences out of 15000+600000
  575548 words of font info for 72 fonts, out of 8000000 for 9000
  475 hyphenation exceptions out of 8191
- 57i,11n,65p,270b,275s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,11n,65p,323b,275s stack positions out of 10000i,1000n,20000p,200000b,200000s
  </home/solo/.texlive2023/texmf-var/fonts/pk/ljfour/lh/lh-t2a/labx1000.600pk>
  </home/solo/.texlive2023/texmf-var/fonts/pk/ljfour/lh/lh-t2a/labx1440.600pk> <
 /home/solo/.texlive2023/texmf-var/fonts/pk/ljfour/lh/lh-t2a/larm1000.600pk> </h
@@ -517,15 +526,16 @@ ive2023/texmf-var/fonts/pk/ljfour/lh/lh-t2a/labx1728.600pk> </home/solo/.texliv
 e2023/texmf-var/fonts/pk/ljfour/lh/lh-t2a/larm1728.600pk></usr/share/texlive/te
 xmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-di
 st/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fon
-ts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type
-1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public
-/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfo
-nts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/
-cmsy9.pfb>
-Output written on TexDump.pdf (6 pages, 371731 bytes).
+ts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type
+1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/publi
+c/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfon
+ts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/
+cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.p
+fb>
+Output written on TexDump.pdf (4 pages, 362483 bytes).
 PDF statistics:
- 312 PDF objects out of 1000 (max. 8388607)
- 83 compressed objects within 1 object stream
+ 309 PDF objects out of 1000 (max. 8388607)
+ 82 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  11 words of extra memory for PDF output out of 10000 (max. 10000000)
 

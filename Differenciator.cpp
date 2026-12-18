@@ -7,18 +7,23 @@
 const char *VAR_OF_DIFF = "x";          // Name of variable of differentiation
 const double DELT = 1e-5;
 const int cmd_size = 100;
+const int plot_func_size = 200;
+const size_t DIFF_LIMIT = 3;
 
 const char *TEX_NAME = "TexDump.tex";   // Name of file.tex for TexDump
-const char *FILE_IN_NAME = "test.txt";    // Name of file for RecursiveSpusk
+const char *FILE_IN_NAME = "in.txt";    // Name of file for RecursiveSpusk
 
 // Parametres for Graphics
 const char *POINTES_NAME_INITIAL = "points1.txt";
 const char *PLOT_NAME = "Graphic_plot.gp";
 const char *GRAPHIC = "Graphic";
 
-const double STEP = 0.001;
-const double RANGE_FROM  = 0.5;
-const double RANGE_TO    = 1.5;
+const double STEP = 0.01;
+const double RANGE_FROM_X  = 0.5;
+const double RANGE_TO_X    =  1.5;
+const double RANGE_FROM_Y  = -10;
+const double RANGE_TO_Y    =  10;
+
 const double x0 = 1;
 
 FILE *file_tex = NULL;
@@ -35,33 +40,38 @@ enum Signs {
     MORE   =  2,
 };
 
+Forest *InitListOfTrees();
+void DiffTrees(Forest *tree_list);
+void ReductionTrees(Forest *tree_list);
+void ListDestroy(Forest *tree_list);
 void ParsingTree(Forest *tree);
 
-Node *Differenciation(Forest *tree, Node *node);
+Node *Differenciation(Forest *tree, Node *node, int mode);
 Node *Diff(Forest *tree, Node *node);
 
 Node *VarCheck(Forest *tree, const Node *node);
 Node *PowCheck(Forest *tree, const Node *node);
+bool VarSearch(Forest *tree, const Node *node);
 
-void TreeReduction(Forest *tree);
+void TreeReduction(Forest *tree, int mode);
 
 void ConstantFolding(Forest *tree, Node *node, bool *finded, int mode);
 void FoldExpr(Forest *tree, Node *node, int mode);
 double CalcNode(Forest *tree, const Node *node);
 int GetCmpSign(double a, double b);
 
-void Simplification(Forest *tree, Node *node);
+void Simplification(Forest *tree, Node *node, int mode);
 void CutNodesLeft(Forest *tree, Node *node, int mode);
 void CutNodesRight(Forest *tree, Node *node, int mode);
-void ReplaceToZero(Forest *tree, Node *node);
-void SimplyADD(Forest *tree, Node *node);
-void SimplySUB(Forest *tree, Node *node);
-void SimplyMUL(Forest *tree, Node *node);
-void SimplyDIV(Forest *tree, Node *node);
-void SimplyPOW(Forest *tree, Node *node);
+void ReplaceToZero(Forest *tree, Node *node, int mode);
+void SimplyADD(Forest *tree, Node *node, int mode);
+void SimplySUB(Forest *tree, Node *node, int mode);
+void SimplyMUL(Forest *tree, Node *node, int mode);
+void SimplyDIV(Forest *tree, Node *node, int mode);
+void SimplyPOW(Forest *tree, Node *node, int mode);
 
-void SimplyCoefs(Forest *tree, Node *node, Node *mul_node, Node *mul_place);
-void CalcCoefs(Forest *tree, Node *node, Node *mul_node, Node *mul_place, int mode);
+void SimplyCoefs(Forest *tree, Node *node, Node *mul_node, Node *mul_place, int mode);
+void CalcCoefs(Forest *tree, Node *node, Node *mul_node, Node *mul_place, int side, int mode);
 
 void OpenTex();
 void PrepareTex();
@@ -78,7 +88,10 @@ void DropEndEqTex(Forest *tree, Node *node);
 
 void PrChapterTex(const char *text);
 void PrSectionTex(const char *text);
-void DropLastPartTex(Forest *tree, Forest *diff_tree);
+void DropLastPartTex(Forest *tree_list);
+void DropFunctionsTex(Forest *tree_list);
+void DropTangentTex(Forest *tree_list, double *derive_coefs);
+void DropTeylorTex(Forest *tree_list, double *derive_coefs);
 
 void FinishTex();
 void CloseTex();
@@ -88,7 +101,11 @@ char *CommandPlot();
 
 const char **CreatePhrasesEq(int *number);
 const char **CreatePhrasesExpr(int *number);
-void WriteGraphics(Forest *tree, Forest *diff_tree, double k, double b);
+double *CreateDeriveCoefs(Forest *tree_list);
+double Factorial(size_t num);
+
+void WriteGraphics(Forest *tree_list, double *derive_coefs);
+char *GetPlotTeylor(Forest *tree_list, double *derive_coefs);
 
 void MakePoints(Forest *tree, const char *file_name);
 double GetPoint(Forest *tree, const double rep_num);
@@ -97,41 +114,67 @@ bool CheckRoot(Forest *tree, double rep_num);
 
 int main()
 {
-    Forest tree = {};
-    TreeInit(&tree);
-
+    Forest *tree_list = InitListOfTrees();
     OpenTex();
     PrepareTex();
-    ParsingTree(&tree);
+    ParsingTree(&tree_list[0]);
     PrChapterTex("Производим вычисление производной");
-    // printf("%zu\n", tree.size);
-    DropDerivExprTex(&tree, tree.root, "Ha повестке дня следующее выражение:");
+    DropDerivExprTex(&tree_list[0], tree_list[0].root, "Ha повестке дня следующее выражение:");
 
     PrSectionTex("Предварительные тёрки");
-    TreeReduction(&tree);
-    // printf("%zu\n", tree.size);
+    TreeReduction(&tree_list[0], TEX_ON);
 
     PrSectionTex("A-ля дифференцирование");
-    Forest diff_tree = {};
-    TreeInit(&diff_tree);
-    diff_tree.root = Differenciation(&tree, tree.root);
-    diff_tree.count_pict = tree.count_pict + 1;
-    diff_tree.size = tree.size;
-    Dump(&diff_tree, diff_tree.root, BASE LOCAL_ARGS);
-    // printf("%zu\n", diff_tree.size);
+    DiffTrees(tree_list);
+    Dump(&tree_list[1], tree_list[1].root, BASE LOCAL_ARGS);
 
     PrSectionTex("Упрощение и окончание");
-    TreeReduction(&diff_tree);
-    // printf("%zu\n", diff_tree.size);
+    ReductionTrees(tree_list);
+    Dump(&tree_list[1], tree_list[1].root, BASE LOCAL_ARGS);
+
     PrChapterTex("Наблюдаем графики");
     PrSectionTex("Подготовка выражений");
-    DropLastPartTex(&tree, &diff_tree);
-
+    DropLastPartTex(tree_list);
     FinishTex();
     CloseTex();
-    TreeDestroy(&tree);
-    TreeDestroy(&diff_tree);
+    ListDestroy(tree_list);
     return 0;
+}
+
+Forest *InitListOfTrees()
+{
+    Forest *list = (Forest *) calloc(DIFF_LIMIT, sizeof(Forest));
+    GONDON(list)
+    for (size_t i = 0; i < DIFF_LIMIT; i++)
+        TreeInit(&list[i]);
+    return list;
+}
+
+void DiffTrees(Forest *tree_list)
+{
+    GONDON(tree_list)
+    int i = 1;
+    if (i < DIFF_LIMIT)
+        tree_list[i].root = Differenciation(&tree_list[i - 1], tree_list[i - 1].root, TEX_ON);
+
+    for (++i; i < DIFF_LIMIT; i++)
+        tree_list[i].root = Differenciation(&tree_list[i - 1], tree_list[i - 1].root, TEX_OFF);
+}
+
+void ReductionTrees(Forest *tree_list)
+{
+    GONDON(tree_list)
+    int i = 1;
+    TreeReduction(&tree_list[i], TEX_ON);
+    for (++i; i < DIFF_LIMIT; i++)
+        TreeReduction(&tree_list[i], TEX_OFF);
+}
+
+void ListDestroy(Forest *tree_list)
+{
+    for (size_t i = 0; i < DIFF_LIMIT; i++)
+        TreeDestroy(&tree_list[i]);
+    free(tree_list);
 }
 
 void ParsingTree(Forest *tree)
@@ -252,6 +295,7 @@ void RecDrop(Forest *tree, Node *node)
             case OP_COS: PR_TEX("\\cos"); DropRightParentheses(tree, node); return;
             case OP_TG:  PR_TEX("\\tg");  DropRightParentheses(tree, node); return;
             case OP_CTG: PR_TEX("\\ctg"); DropRightParentheses(tree, node); return;
+            case OP_LN:  PR_TEX("\\ln");  DropRightParentheses(tree, node); return;
             default: return;
         }; return;
         default: return;
@@ -314,26 +358,16 @@ void DropEndEqTex(Forest *tree, Node *node)
     "\\]\n");
 }
 
-void DropLastPartTex(Forest *tree, Forest *diff_tree)
+void DropLastPartTex(Forest *tree_list)
 {
     if (file_tex == NULL)
         return;
-    PR_TEX("Сама функция:\n");
-    PR_TEX("\\[f(%s)=", VAR_OF_DIFF);
-    RecDrop(tree, tree->root);
-    PR_TEX("\\]\n");
-    PR_TEX("Производная:\n");
-    PR_TEX("\\[f\'\\left(%s\\right)=", VAR_OF_DIFF);
-    RecDrop(diff_tree, diff_tree->root);
-    PR_TEX("\\]\n");
+    double *derive_coefs = CreateDeriveCoefs(tree_list);
+    DropFunctionsTex(tree_list);
+    DropTangentTex(tree_list, derive_coefs);
+    DropTeylorTex(tree_list, derive_coefs);
 
-    double k = GetPoint(diff_tree, x0);
-    double b = GetPoint(tree, x0);
-    PR_TEX("Уравнение касательной в точке $%s_0=%lg$:\n", VAR_OF_DIFF, x0);
-    PR_TEX("\\[g\\left(%s\\right)=%lg*\\left(%s-%lg\\right)%s%lg\\]\n", VAR_OF_DIFF, k, VAR_OF_DIFF, x0, (GetCmpSign(b, 0) == LESS) ? "" : "+", b);
-
-    MakePoints(tree, POINTES_NAME_INITIAL);
-    WriteGraphics(tree, diff_tree, k, b);
+    WriteGraphics(tree_list, derive_coefs);
     const char *cmd = CommandPlot();
     system(cmd);
 
@@ -345,6 +379,51 @@ void DropLastPartTex(Forest *tree, Forest *diff_tree)
     "\t\\centering\n"
     "\\end{figure}\n"
     , GRAPHIC);
+}
+
+double *CreateDeriveCoefs(Forest *tree_list)
+{
+    double *derive_coefs = (double *) calloc(DIFF_LIMIT, sizeof(double));
+    GONDON(derive_coefs)
+    for (size_t i = 0; i < DIFF_LIMIT; i++)
+        derive_coefs[i] = GetPoint(&tree_list[i], x0);
+    return derive_coefs;
+}
+
+void DropFunctionsTex(Forest *tree_list)
+{
+    GONDON(tree_list);
+    PR_TEX("Сама функция:\n");
+    PR_TEX("\\[f(%s)=", VAR_OF_DIFF);
+    RecDrop(&tree_list[0], tree_list[0].root);
+    PR_TEX("\\]\n");
+    PR_TEX("Производные:\n");
+    for (size_t i = 1; i < DIFF_LIMIT; i++) {
+        PR_TEX("\\[f^{\\left(%zu\\right)}(%s)=", i, VAR_OF_DIFF);
+        RecDrop(&tree_list[i], tree_list[i].root);
+        PR_TEX("\\]\n");
+    }
+}
+
+void DropTangentTex(Forest *tree_list, double *derive_coefs)
+{
+    GONDON(tree_list)
+    GONDON(derive_coefs)
+    PR_TEX("Уравнение касательной в точке $%s_0=%lg$:\n", VAR_OF_DIFF, x0);
+    PR_TEX("\\[g\\left(%s\\right)=%lg*\\left(%s-%lg\\right)%s%lg\\]\n", VAR_OF_DIFF, derive_coefs[1], VAR_OF_DIFF, x0, (GetCmpSign(derive_coefs[0], 0) == LESS) ? "" : "+", derive_coefs[0]);
+}
+
+void DropTeylorTex(Forest *tree_list, double *derive_coefs)
+{
+    GONDON(tree_list)
+    PR_TEX("Разложение по Тейлору:\n");
+    PR_TEX("\\[F(%s)=", VAR_OF_DIFF);
+    for (size_t i = 0; i < DIFF_LIMIT; i++) {
+        PR_TEX("\\frac{%lg}{%lg}*\\left(%s%s%lg\\right)^{%zu}", derive_coefs[i], Factorial(i), VAR_OF_DIFF, (GetCmpSign(x0, 0) == LESS) ? "" : "+", x0, i);
+        if (i < DIFF_LIMIT - 1)
+            PR_TEX("+");
+    }
+    PR_TEX("\\]\n");
 }
 
 void FinishTex()
@@ -413,16 +492,17 @@ char *CommandPlot()
     return command;
 }
 
-Node *Differenciation(Forest *tree, Node *node)
+Node *Differenciation(Forest *tree, Node *node, int mode)
 {
     GONDON(tree)
     GONDON(node)
-
-    DropDerivExprTex(tree, node, "");
+    if (mode == TEX_ON)
+        DropDerivExprTex(tree, node, "");
     size_t old_size = tree->size;
     Node *diff_node = Diff(tree, node);
     tree->size -= old_size;
-    DropExprTex(tree, diff_node, "Исходя из простых правил дифференцирования производная такова:");
+    if (mode == TEX_ON)
+        DropExprTex(tree, diff_node, "Исходя из простых правил дифференцирования производная такова:");
     return diff_node;
 }
 
@@ -444,6 +524,7 @@ Node *Diff(Forest *tree, Node *node)
             case OP_COS: return _MUL(_NUM(-1), _MUL(_SIN(_CR), _DR));
             case OP_TG:  return _MUL(_DIV(_NUM(1), _POW(_COS(_CR), _NUM(2))), _DR);
             case OP_CTG: return _MUL(_NUM(-1), _MUL(_DIV(_NUM(1), _POW(_SIN(_CR), _NUM(2))), _DR));
+            case OP_LN:  return _DIV(_DR, _CR);
             default: GONDON(false);
         } break;
         default: GONDON(false);
@@ -462,51 +543,76 @@ Node *PowCheck(Forest *tree, const Node *node)  // Only like x^3
 {
     GONDON(tree)
     GONDON(node)
+    bool base = VarSearch(tree, node->left);
+    bool power = VarSearch(tree, node->right);
 
-    return _MUL(_MUL(_CR, _POW(_CL, _SUB(_CR, _NUM(1)))), _DL);
+    if (!base && !power)
+        return _NUM(0);
+    if (base && !power)
+        return _MUL(_MUL(_CR, _POW(_CL, _SUB(_CR, _NUM(1)))), _DL);
+    if (!base && power)
+        return _MUL(_LN(_CL), _DL);
+    if (base && power)
+        return _ADD(_MUL(_CR, _MUL(_POW(_CL, _SUB(_CR, _NUM(1))), _DL)), _MUL(_POW(_CL, _CR), _MUL(_LN(_CL), _DR)));
+
+    return NULL;
 }
 
-void TreeReduction(Forest *tree)
+bool VarSearch(Forest *tree, const Node *node)
+{
+    if (node == NULL)
+        return false;
+    if (_ISVAR(node))
+        return true;
+    if (VarSearch(tree, node->left))
+        return true;
+    if (VarSearch(tree, node->right))
+        return true;
+    return false;
+}
+
+void TreeReduction(Forest *tree, int mode)
 {
     GONDON(tree)
     size_t old_size = 0;
     bool finded = false;
+    size_t count = 0;
 
-    int count = 0;
     while (old_size != tree->size) {
         old_size = tree->size;
-        ConstantFolding(tree, tree->root, &finded, TEX_ON);
-        Simplification(tree, tree->root);
-        SimplyCoefs(tree, tree->root, NULL, NULL);
+        ConstantFolding(tree, tree->root, &finded, mode);
+        Simplification(tree, tree->root, mode);
+        SimplyCoefs(tree, tree->root, NULL, NULL, mode);
         count++;
     }
+    if (mode != TEX_ON)
+        return;
     if (count == 1)
         PR_TEX("Пффф, ну тут видно, что даже упрощать не надо. Как говорится, легчайшее для величайшего.\n");
     else
         DropExprTex(tree, tree->root, "\\textbf{Итоговое выражение:}");
-    Dump(tree, tree->root, BASE LOCAL_ARGS);
 }
 
-void SimplyCoefs(Forest *tree, Node *node, Node *mul_node, Node *mul_place)
+void SimplyCoefs(Forest *tree, Node *node, Node *mul_node, Node *mul_place, int mode)
 {
     GONDON(tree)
     if (node == NULL)
         return;
     if (!_ISMUL(node) || node == tree->root) {
-        SimplyCoefs(tree, node->left, NULL, NULL);
-        SimplyCoefs(tree, node->right, NULL, NULL);
+        SimplyCoefs(tree, node->left, NULL, NULL, mode);
+        SimplyCoefs(tree, node->right, NULL, NULL, mode);
         return;
     }
     Node *new_node = node->parent ? node->parent : tree->root;
     int side = node->parent->left == node ? LEFT : RIGHT;
     if (_ISNUM(node->left) && mul_node) {
-        CalcCoefs(tree, node, mul_node, mul_place, LEFT);
-        SimplyCoefs(tree, side == LEFT ? new_node->left : new_node->right, mul_node, mul_place);
+        CalcCoefs(tree, node, mul_node, mul_place, LEFT, mode);
+        SimplyCoefs(tree, side == LEFT ? new_node->left : new_node->right, mul_node, mul_place, mode);
         return;
     }
     if (_ISNUM(node->right) && mul_node) {
-        CalcCoefs(tree, node, mul_node, mul_place, RIGHT);
-        SimplyCoefs(tree, side == LEFT ? new_node->left : new_node->right, mul_node, mul_place);
+        CalcCoefs(tree, node, mul_node, mul_place, RIGHT, mode);
+        SimplyCoefs(tree, side == LEFT ? new_node->left : new_node->right, mul_node, mul_place, mode);
         return;
     }
     if (_ISNUM(node->left)) {
@@ -517,16 +623,18 @@ void SimplyCoefs(Forest *tree, Node *node, Node *mul_node, Node *mul_place)
         mul_node = node;
         mul_place = node->right;
     }
-    SimplyCoefs(tree, node->left, mul_node, mul_place);
-    SimplyCoefs(tree, node->right, mul_node, mul_place);
+    SimplyCoefs(tree, node->left, mul_node, mul_place, mode);
+    SimplyCoefs(tree, node->right, mul_node, mul_place, mode);
 }
 
-void CalcCoefs(Forest *tree, Node *node, Node *mul_node, Node *mul_place, int mode)
+void CalcCoefs(Forest *tree, Node *node, Node *mul_node, Node *mul_place, int side, int mode)
 {
     GONDON(tree)
-    DropExprTex(tree, tree->root, NULL);
-    DropBeginEqTex(tree, mul_node);
-    switch (mode) {
+    if (mode == TEX_ON) {
+        DropExprTex(tree, tree->root, NULL);
+        DropBeginEqTex(tree, mul_node);
+    }
+    switch (side) {
         case LEFT:
             mul_place->value.number *= node->left->value.number;
             CutNodesLeft(tree, node, TEX_OFF);
@@ -536,10 +644,11 @@ void CalcCoefs(Forest *tree, Node *node, Node *mul_node, Node *mul_place, int mo
             CutNodesRight(tree, node, TEX_OFF);
             break;
     }
-    DropEndEqTex(tree, mul_node);
+    if (mode == TEX_ON)
+        DropEndEqTex(tree, mul_node);
 }
 
-void Simplification(Forest *tree, Node *node)
+void Simplification(Forest *tree, Node *node, int mode)
 {
     GONDON(tree)
     if (node == NULL)
@@ -548,71 +657,73 @@ void Simplification(Forest *tree, Node *node)
         return;
 
     switch (node->value.op) {
-        case OP_ADD: SimplyADD(tree, node); break;
-        case OP_SUB: SimplySUB(tree, node); break;
-        case OP_MUL: SimplyMUL(tree, node); break;
-        case OP_DIV: SimplyDIV(tree, node); break;
-        case OP_POW: SimplyPOW(tree, node); break;
+        case OP_ADD: SimplyADD(tree, node, mode); break;
+        case OP_SUB: SimplySUB(tree, node, mode); break;
+        case OP_MUL: SimplyMUL(tree, node, mode); break;
+        case OP_DIV: SimplyDIV(tree, node, mode); break;
+        case OP_POW: SimplyPOW(tree, node, mode); break;
         default: break;
     }
-    Simplification(tree, node->left);
-    Simplification(tree, node->right);
+    Simplification(tree, node->left, mode);
+    Simplification(tree, node->right, mode);
 }
 
-void SimplyADD(Forest *tree, Node *node)
+void SimplyADD(Forest *tree, Node *node, int mode)
 {
     GONDON(tree)
     if (_ISZERO(node->left)) {
-        CutNodesLeft(tree, node, TEX_ON);
+        CutNodesLeft(tree, node, mode);
         return;
     }
     if (_ISZERO(node->right)) {
-        CutNodesRight(tree, node, TEX_ON);
+        CutNodesRight(tree, node, mode);
         return;
     }
 
 }
-void SimplySUB(Forest *tree, Node *node)
+void SimplySUB(Forest *tree, Node *node, int mode)
 {
     GONDON(tree)
     if (_ISZERO(node->right)) {
-        CutNodesRight(tree, node, TEX_ON);
+        CutNodesRight(tree, node, mode);
         return;
     }
 }
-void SimplyMUL(Forest *tree, Node *node)
+void SimplyMUL(Forest *tree, Node *node, int mode)
 {
     GONDON(tree)
+    printf("left: %d\n", node->left->value.op);
+    printf("right: %d\n", node->right->value.op);
 
     if (_ISONE(node->left)) {
-        CutNodesLeft(tree, node, TEX_ON);
+        CutNodesLeft(tree, node, mode);
         return;
     }
     if (_ISONE(node->right)) {
-        CutNodesRight(tree, node, TEX_ON);
+        CutNodesRight(tree, node, mode);
         return;
     }
     if (_ISZERO(node->left) || _ISZERO(node->right)) {
-        ReplaceToZero(tree, node);
+        ReplaceToZero(tree, node, mode);
         // printf("%p\n", node);
         return;
     }
 }
 
-void SimplyDIV(Forest *tree, Node *node)
+void SimplyDIV(Forest *tree, Node *node, int mode)
 {
     GONDON(tree)
     if (_ISZERO(node->left)) {
-        ReplaceToZero(tree, node);
+        ReplaceToZero(tree, node, mode);
         return;
     }
 }
 
-void SimplyPOW(Forest *tree, Node *node)
+void SimplyPOW(Forest *tree, Node *node, int mode)
 {
     GONDON(tree)
     if (_ISONE(node->right)) {
-        CutNodesRight(tree, node, TEX_ON);
+        CutNodesRight(tree, node, mode);
         return;
     }
 }
@@ -659,26 +770,31 @@ void CutNodesRight(Forest *tree, Node *node, int mode)
     DeleteNode(tree, node);
 }
 
-void ReplaceToZero(Forest *tree, Node *node)
+void ReplaceToZero(Forest *tree, Node *node, int mode)
 {
     GONDON(tree)
-    DropExprTex(tree, tree->root, NULL);
-    DropBeginEqTex(tree, node);
+    if (mode == TEX_ON) {
+        DropExprTex(tree, tree->root, NULL);
+        DropBeginEqTex(tree, node);
+    }
     if (node->parent) {
         if (node->parent->left == node)  {
             node->parent->left = _NUM(0);
             node->parent->left->parent = node->parent;
-            DropEndEqTex(tree, node->parent->left);
+            if (mode == TEX_ON)
+                DropEndEqTex(tree, node->parent->left);
         }
         else {
             node->parent->right = _NUM(0);
             node->parent->right->parent = node->parent;
-            DropEndEqTex(tree, node->parent->right);
+            if (mode == TEX_ON)
+                DropEndEqTex(tree, node->parent->right);
         }
     }
     else {
         tree->root = _NUM(0);
-        DropEndEqTex(tree, tree->root);
+        if (mode == TEX_ON)
+            DropEndEqTex(tree, tree->root);
     }
     DeleteNode(tree, node);
 }
@@ -741,6 +857,7 @@ double CalcNode(Forest *tree, const Node *node)
             case OP_COS: res = cos(node->right->value.number);                           break;
             case OP_TG:  res = tan(node->right->value.number);                           break;
             case OP_CTG: res = 1.0 / tan(node->right->value.number);                     break;
+            case OP_LN:  res = log(node->right->value.number);                           break;
             default: GONDON(false);
             }
             break;
@@ -751,25 +868,16 @@ double CalcNode(Forest *tree, const Node *node)
     return res;
 }
 
-int GetCmpSign(double a, double b)
-{
-    if (a - b > DELT)
-        return MORE;
-    else if (a - b < -DELT)
-        return LESS;
-    return EQUAL;
-}
-
 void MakePoints(Forest *tree, const char *file_name)
 {
     GONDON(tree)
     FILE *file_out = fopen(file_name, "w");
     GONDON(file_out)
 
-    double x = RANGE_FROM;
+    double x = RANGE_FROM_X;
     double y = 0;
     y = GetPoint(tree, x);
-    while (x <= RANGE_TO) {
+    while (x <= RANGE_TO_X) {
         y = GetPoint(tree, x);
         fprintf(file_out, "%lg %lg\n", x, y);
         x += STEP;
@@ -777,10 +885,12 @@ void MakePoints(Forest *tree, const char *file_name)
     fclose(file_out);
 }
 
-void WriteGraphics(Forest *tree, Forest *diff_tree, double k, double b)
+void WriteGraphics(Forest *tree_list, double *derive_coefs)
 {
-    GONDON(tree)
-    GONDON(diff_tree)
+    GONDON(tree_list)
+    GONDON(derive_coefs)
+    MakePoints(&tree_list[0], POINTES_NAME_INITIAL);
+    const char *teylor_func = GetPlotTeylor(tree_list, derive_coefs);
 
     FILE *plot_file = fopen(PLOT_NAME, "w");
     GONDON(plot_file)
@@ -791,17 +901,37 @@ void WriteGraphics(Forest *tree, Forest *diff_tree, double k, double b)
     "set title \"График функции и касательная\"\n"
     "set xlabel \"%s\"\n"
     "set ylabel \"y\"\n"
+    "set xrange[%lg:%lg]\n"
+    "set yrange[%lg:%lg]\n"
     "set grid\n\n",
-    GRAPHIC, VAR_OF_DIFF);
+    GRAPHIC, VAR_OF_DIFF, RANGE_FROM_X, RANGE_TO_X, RANGE_FROM_Y, RANGE_TO_Y);
 
     fprintf(plot_file,
     "plot \'%s\' using 1:2 with lines lw 2 lc rgb \"black\" title \"f(%s)\", \\\n"
-    "%lg*(x - %lg) + %lg with lines lw 2 title \"g(%s)\", \\\n"
+    "%s with lines lw 2 lc rgb \"purple\" title \"F(%s)\", \\\n"
+    "%lg*(x - %lg) + %lg with lines lw 2 lc rgb \"green\" title \"g(%s)\", \\\n"
     "\'-\' with points pt 7 lc rgb \"red\" title \"f(%lg)\"\n"
     "%lg %lg\ne",
-    POINTES_NAME_INITIAL, VAR_OF_DIFF, k, x0, b, VAR_OF_DIFF, x0, x0, GetPoint(tree, x0));
+    POINTES_NAME_INITIAL, VAR_OF_DIFF, teylor_func, VAR_OF_DIFF, derive_coefs[1], x0, derive_coefs[0], VAR_OF_DIFF, x0, x0, GetPoint(&tree_list[0], x0));
 
     fclose(plot_file);
+}
+
+char *GetPlotTeylor(Forest *tree_list, double *derive_coefs)
+{
+    GONDON(tree_list)
+    GONDON(derive_coefs)
+
+    char *buffer = (char *) calloc(plot_func_size, sizeof(char));
+    GONDON(buffer)
+    int offset = 0;
+
+    for (size_t i = 0; i < DIFF_LIMIT; i++) {
+        offset += sprintf(buffer + offset, "%lg*((x-%lg)**%zu)/%lg", derive_coefs[i], x0, i, Factorial(i));
+        if (i < DIFF_LIMIT - 1)
+            offset += sprintf(buffer + offset, " + ");
+    }
+    return buffer;
 }
 
 double GetPoint(Forest *tree, const double rep_num)
@@ -858,4 +988,23 @@ bool CheckRoot(Forest *tree, double rep_num)
         return true;
     }
     return false;
+}
+
+int GetCmpSign(double a, double b)
+{
+    if (a - b > DELT)
+        return MORE;
+    else if (a - b < -DELT)
+        return LESS;
+    return EQUAL;
+}
+
+double Factorial(size_t num)
+{
+    if (num == 0)
+        return 1;
+    double sum = 1;
+    for (size_t i = 1; i <= num; i++)
+        sum *= i;
+    return sum;
 }

@@ -17,6 +17,7 @@
 
 const int _len_command_ = 100;
 const int _word_len_    = 100;
+static size_t count_pict = 0;
 
 enum Side {
     NO_SIDE = -1,
@@ -41,7 +42,7 @@ enum NType {
     VAR,
 };
 
-static const int number_of_unar = 4;
+static const int number_of_unar = 5;
 
 enum OpType {
     OP_ADD,
@@ -54,6 +55,7 @@ enum OpType {
     OP_COS,
     OP_TG,
     OP_CTG,
+    OP_LN,
 };
 
 union NValue {
@@ -77,12 +79,12 @@ struct Forest {
     ErrMessages *err_list;
     int err;
 
-    size_t count_pict;
     char   command[_len_command_];
     char   picture_name[_len_command_];
 };
 
 void TreeInit(Forest *tree);
+void TreeCopyInit(Forest *tree, Forest *second_tree);
 
 Node *NewNode(Forest *tree, NType type, NValue value, Node *left, Node *right);
 

@@ -121,6 +121,13 @@ void TreeInit(Forest *tree)
     CommandsCreator(tree);
 }
 
+void TreeCopyInit(Forest *tree, Forest *second_tree)
+{
+    GONDON(second_tree)
+    TreeInit(second_tree);
+    second_tree->size = tree->size;
+}
+
 Node *NewNode(Forest *tree, NType type, NValue value, Node *left, Node *right)
 {
     Node *node = (Node *) calloc(1, sizeof(Node));
@@ -367,6 +374,7 @@ const char *OpToStr(Node *node)
         case OP_COS: return "COS";
         case OP_TG:  return "TG";
         case OP_CTG: return "CTG";
+        case OP_LN:  return "LN"; 
         default:     return NULL;
     }
 }
@@ -455,10 +463,10 @@ void CommandsPreparation(Forest *tree)
     GONDON(tree)
 
     ClearNameEnd(tree->command, '/');
-    snprintf(tree->picture_name, _len_command_, "graph%zu.png", tree->count_pict);
+    snprintf(tree->picture_name, _len_command_, "graph%zu.png", count_pict);
     strncat(tree->command, tree->picture_name, strlen(tree->picture_name));
 
-    tree->count_pict++;
+    count_pict++;
 }
 
 void ClearNameEnd(char *graph_name, int symbol)

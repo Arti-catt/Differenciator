@@ -11,6 +11,7 @@
 #define _COS(right)       NewNode(tree, OP, (NValue) {.op = OP_COS}, NULL, right)
 #define _TG(right)        NewNode(tree, OP, (NValue) {.op = OP_TG}, NULL, right)
 #define _CTG(right)       NewNode(tree, OP, (NValue) {.op = OP_CTG}, NULL, right)
+#define _LN(right)        NewNode(tree, OP, (NValue) {.op = OP_LN}, NULL, right)
 
 #define _DL Diff(tree, node->left)
 #define _DR Diff(tree, node->right)
