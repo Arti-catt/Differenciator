@@ -19,8 +19,8 @@ const char *PLOT_NAME = "Graphic_plot.gp";
 const char *GRAPHIC = "Graphic";
 
 const double STEP = 0.01;
-const double RANGE_FROM_X  = 0.5;
-const double RANGE_TO_X    =  1.5;
+const double RANGE_FROM_X  = -5;
+const double RANGE_TO_X    = 5;
 const double RANGE_FROM_Y  = -10;
 const double RANGE_TO_Y    =  10;
 
@@ -551,7 +551,7 @@ Node *PowCheck(Forest *tree, const Node *node)  // Only like x^3
     if (base && !power)
         return _MUL(_MUL(_CR, _POW(_CL, _SUB(_CR, _NUM(1)))), _DL);
     if (!base && power)
-        return _MUL(_LN(_CL), _DL);
+        return _MUL(_MUL(_LN(_CL), _POW(_CL, _CR)), _DR);
     if (base && power)
         return _ADD(_MUL(_CR, _MUL(_POW(_CL, _SUB(_CR, _NUM(1))), _DL)), _MUL(_POW(_CL, _CR), _MUL(_LN(_CL), _DR)));
 

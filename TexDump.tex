@@ -23,36 +23,36 @@
 
 \chapter{Производим вычисление производной}
 Ha повестке дня следующее выражение:
-\[\left(x^{x}\right)'\]
+\[\left(4^{\sin\left(x\right)}\right)'\]
 \section{Предварительные тёрки}
 Пффф, ну тут видно, что даже упрощать не надо. Как говорится, легчайшее для величайшего.
 \section{A-ля дифференцирование}
 
-\[\left(x^{x}\right)'\]
+\[\left(4^{\sin\left(x\right)}\right)'\]
 Исходя из простых правил дифференцирования производная такова:
-\[x*x^{x-1}*1+x^{x}*\ln\left(x\right)*1\]
+\[\ln\left(4\right)*4^{\sin\left(x\right)}*\cos\left(x\right)*1\]
 \section{Упрощение и окончание}
 Получается, остаётся обработать вот это выражение:
-\[x*x^{x-1}*1+x^{x}*\ln\left(x\right)*1\]
+\[\ln\left(4\right)*4^{\sin\left(x\right)}*\cos\left(x\right)*1\]
 Самое очевидное из самых очевидных преобразований:
-\[x^{x-1}*1=x^{x-1}\]
+\[\ln\left(4\right)=1.38629\]
 Осталось всего немного упростить эту хрень:
-\[x*x^{x-1}+x^{x}*\ln\left(x\right)*1\]
+\[1.38629*4^{\sin\left(x\right)}*\cos\left(x\right)*1\]
 Думаю, тут даже в глаза не надо долбиться:
-\[\ln\left(x\right)*1=\ln\left(x\right)\]
+\[\cos\left(x\right)*1=\cos\left(x\right)\]
 \textbf{Итоговое выражение:}
-\[x*x^{x-1}+x^{x}*\ln\left(x\right)\]
+\[1.38629*4^{\sin\left(x\right)}*\cos\left(x\right)\]
 \chapter{Наблюдаем графики}
 \section{Подготовка выражений}
 Сама функция:
-\[f(x)=x^{x}\]
+\[f(x)=4^{\sin\left(x\right)}\]
 Производные:
-\[f^{\left(1\right)}(x)=x*x^{x-1}+x^{x}*\ln\left(x\right)\]
-\[f^{\left(2\right)}(x)=1*x^{x-1}*1+x*\left(\left(\left(x-1\right)*x^{x-1-1}*1+x^{x-1}*\ln\left(x\right)*\left(1-0\right)\right)*1+x^{x-1}*0\right)+\left(x*x^{x-1}*1+x^{x}*\ln\left(x\right)*1\right)*\ln\left(x\right)*1+x^{x}*\left(\frac{1}{x}*1+\ln\left(x\right)*0\right)\]
+\[f^{\left(1\right)}(x)=1.38629*4^{\sin\left(x\right)}*\cos\left(x\right)\]
+\[f^{\left(2\right)}(x)=\left(\frac{0}{4}*4^{\sin\left(x\right)}+\ln\left(4\right)*\ln\left(4\right)*4^{\sin\left(x\right)}*\cos\left(x\right)*1\right)*\cos\left(x\right)*1+\ln\left(4\right)*4^{\sin\left(x\right)}*\left((-1)*\sin\left(x\right)*1*1+\cos\left(x\right)*0\right)\]
 Уравнение касательной в точке $x_0=1$:
-\[g\left(x\right)=1*\left(x-1\right)+1\]
+\[g\left(x\right)=2.40496*\left(x-1\right)+3.21082\]
 Разложение по Тейлору:
-\[F(x)=\frac{1}{1}*\left(x+1\right)^{0}+\frac{1}{1}*\left(x+1\right)^{1}+\frac{2}{2}*\left(x+1\right)^{2}\]
+\[F(x)=\frac{3.21082}{1}*\left(x+1\right)^{0}+\frac{2.40496}{1}*\left(x+1\right)^{1}+\frac{-1.94415}{2}*\left(x+1\right)^{2}\]
 \newpage
 \section{Его величество график}
 \begin{figure}[H]
